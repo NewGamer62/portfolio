@@ -9,15 +9,15 @@ Chaque tâche se termine par un commit atomique au format Conventional Commits a
 **Description:** Initialiser le dépôt Git local sur la branche `main`, configurer `.gitignore`, initialiser le projet Node/Vite avec Vue 3, TypeScript strict, Tailwind CSS v4 (`@tailwindcss/vite`), `lucide-vue-next`, ESLint (flat config), Prettier et Vitest (`@vue/test-utils` + `happy-dom`), et configurer `base: '/portfolio/'` pour le build GitHub Pages.
 
 **Acceptance criteria:**
-- [ ] `package.json` contient tous les scripts définis dans `SPEC.md` (`dev`, `typecheck`, `build`, `preview`, `test`, `test:coverage`, `lint`, `format:check`).
-- [ ] `vite.config.ts` applique `base: command === 'build' ? '/portfolio/' : '/'` et l'alias `@` vers `./src`.
-- [ ] `tsconfig.json` active `strict: true` et `vue-tsc --noEmit` passe sans erreur sur le squelette initial.
-- [ ] Commit atomique `chore(init): scaffold vue 3 typescript tailwind vite project`.
+- [x] `package.json` contient tous les scripts définis dans `SPEC.md` (`dev`, `typecheck`, `build`, `preview`, `test`, `test:coverage`, `lint`, `format:check`).
+- [x] `vite.config.ts` applique `base: command === 'build' ? '/portfolio/' : '/'` et l'alias `@` vers `./src`.
+- [x] `tsconfig.json` active `strict: true` et `vue-tsc --noEmit` passe sans erreur sur le squelette initial.
+- [x] Commit atomique `chore(init): scaffold vue 3 typescript tailwind vite project`.
 
 **Verification:**
-- [ ] Tests pass: `npm run test` (au moins un smoke test initial ou config `--passWithNoTests` puis tests réels en Task 2)
-- [ ] Typecheck & Lint: `npm run typecheck && npm run lint && npm run format:check`
-- [ ] Build succeeds: `npm run build`
+- [x] Tests pass: `npm run test` (au moins un smoke test initial ou config `--passWithNoTests` puis tests réels en Task 2)
+- [x] Typecheck & Lint: `npm run typecheck && npm run lint && npm run format:check`
+- [x] Build succeeds: `npm run build`
 
 **Dependencies:** None
 
@@ -38,14 +38,14 @@ Chaque tâche se termine par un commit atomique au format Conventional Commits a
 **Description:** Créer les types de l'IDE et du portfolio (`src/types/ide.ts`, `src/types/portfolio.ts`), l'utilitaire de calcul dynamique de l'âge (`src/utils/age.ts`), et les fichiers de données (`src/data/profile.ts`, `src/data/projects.ts`, `src/data/stack.ts`, `src/data/timeline.ts`, `src/data/agent.ts`) en fusionnant WordPress et Obsidian. Ajouter les tests unitaires de l'âge et d'intégrité des données.
 
 **Acceptance criteria:**
-- [ ] Les 8 projets phares (`NaturSQL`, `PixelHub`, `Noa-Cockpit-MCP`, `Repo-Doctor`, `Project206Saas`, `FootNow`, `HeatTrainer`, `AstroPhoto`) et les 2 réalisations complémentaires (`Éditeur de Magasin`, `Sabre Olympique`) sont typés avec liens, stack, résumé et points clés.
-- [ ] `calculateAge('2006-10-02', refDate)` est testé avant et après le 2 octobre.
-- [ ] Un test d'intégrité vérifie l'unicité des IDs, la présence des URLs valides et l'absence de données sensibles (mot de passe WordPress, téléphone).
-- [ ] Commit atomique `feat(data): add typed portfolio data model and integrity tests`.
+- [x] Les 8 projets phares (`NaturSQL`, `PixelHub`, `Noa-Cockpit-MCP`, `Repo-Doctor`, `Project206Saas`, `FootNow`, `HeatTrainer`, `AstroPhoto`) et les 2 réalisations complémentaires (`Éditeur de Magasin`, `Sabre Olympique`) sont typés avec liens, stack, résumé et points clés.
+- [x] `calculateAge('2006-10-02', refDate)` est testé avant et après le 2 octobre.
+- [x] Un test d'intégrité vérifie l'unicité des IDs, la présence des URLs valides et l'absence de données sensibles (mot de passe WordPress, téléphone).
+- [x] Commit atomique `feat(data): add typed portfolio data model and integrity tests`.
 
 **Verification:**
-- [ ] Tests pass: `npm run test`
-- [ ] Typecheck & Build: `npm run typecheck && npm run lint && npm run build`
+- [x] Tests pass: `npm run test`
+- [x] Typecheck & Build: `npm run typecheck && npm run lint && npm run build`
 
 **Dependencies:** Task 1
 
@@ -64,8 +64,8 @@ Chaque tâche se termine par un commit atomique au format Conventional Commits a
 ---
 
 ## Checkpoint: After Tasks 1-2 (Foundation)
-- [ ] `npm run typecheck && npm run lint && npm run test && npm run build` passent à 0 erreur
-- [ ] Aucun secret ou PII non souhaitée dans les fichiers suivis par Git
+- [x] `npm run typecheck && npm run lint && npm run test && npm run build` passent à 0 erreur
+- [x] Aucun secret ou PII non souhaitée dans les fichiers suivis par Git
 
 ---
 
