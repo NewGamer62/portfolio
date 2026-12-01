@@ -224,15 +224,15 @@ Chaque tâche se termine par un commit atomique au format Conventional Commits a
 **Description:** Rédiger un `README.md` conforme aux standards portfolio (badges CI/Stack/Licence, aperçu visuel, pitch, stack technique, démarrage rapide), ajouter `.github/workflows/ci.yml` et `.github/workflows/deploy.yml`, exécuter un audit anti-leak (`poucave-pas-tout`), créer le dépôt GitHub `NewGamer62/portfolio`, pousser les commits atomiques et vérifier le déploiement live sur `https://newgamer62.github.io/portfolio/`.
 
 **Acceptance criteria:**
-- [ ] `.github/workflows/ci.yml` exécute `lint`, `typecheck`, `test` et `build`.
-- [ ] `.github/workflows/deploy.yml` déploie `dist/` sur GitHub Pages.
-- [ ] Audit anti-leak validé (0 secret, 0 mot de passe WordPress, 0 téléphone perso).
-- [ ] URL `https://newgamer62.github.io/portfolio/` accessible en HTTPS avec code 200.
-- [ ] Commits atomiques `ci(github): add ci and github pages deploy workflows` et `docs(readme): add portfolio documentation`.
+- [x] `.github/workflows/ci.yml` exécute `lint`, `typecheck`, `test` et `build`.
+- [x] `.github/workflows/deploy.yml` déploie `dist/` sur GitHub Pages.
+- [x] Audit anti-leak validé (0 secret, 0 mot de passe WordPress, 0 téléphone perso).
+- [x] URL `https://newgamer62.github.io/portfolio/` accessible en HTTPS avec code 200.
+- [x] Commits atomiques `ci(github): add ci and github pages deploy workflows` et `docs(readme): add portfolio documentation`.
 
 **Verification:**
-- [ ] Build & Checks: `npm run lint && npm run typecheck && npm run test && npm run build`
-- [ ] Browser check: Vérifier `https://newgamer62.github.io/portfolio/` en ligne
+- [x] Build & Checks: `npm run lint && npm run typecheck && npm run test && npm run build`
+- [x] Browser check: Vérifier `https://newgamer62.github.io/portfolio/` en ligne
 
 **Dependencies:** Task 7
 
@@ -250,12 +250,12 @@ Chaque tâche se termine par un commit atomique au format Conventional Commits a
 **Description:** Ajouter un bandeau/lien bien visible sur le template WordPress `twentytwentyfour//home` (`https://ecv.jrcan.dev/noagaillard/`) pointant vers le nouveau portfolio `https://newgamer62.github.io/portfolio/` (en respectant les règles WP : `timeout=30`, CSS inline uniquement, `&#8209;` si besoin), puis créer/mettre à jour la fiche projet dans le coffre Obsidian (`01 - Projets/Portfolio-IDE-IA.md` + `Index-Projets.md`) via les outils MCP `noa-cockpit-mcp`.
 
 **Acceptance criteria:**
-- [ ] Le bandeau/lien sur `ecv.jrcan.dev/noagaillard/` s'affiche proprement sans casse du FSE existant.
-- [ ] La fiche Obsidian suit la gouvernance (`Index-Projets`, zéro God Node `Accueil`, tags et tâches à jour).
-- [ ] Bilan final vérifié avec le subagent `browser` sur le WordPress mis à jour.
+- [x] Le bandeau/lien sur `ecv.jrcan.dev/noagaillard/` s'affiche proprement sans casse du FSE existant.
+- [x] La fiche Obsidian suit la gouvernance (`Index-Projets`, zéro God Node `Accueil`, tags et tâches à jour).
+- [x] Bilan final vérifié avec le subagent `browser` sur le WordPress mis à jour.
 
 **Verification:**
-- [ ] Browser check: Vérifier le rendu du lien sur `https://ecv.jrcan.dev/noagaillard/`
+- [x] Browser check: Vérifier le rendu du lien sur `https://ecv.jrcan.dev/noagaillard/`
 
 **Dependencies:** Task 8
 
@@ -269,5 +269,5 @@ Chaque tâche se termine par un commit atomique au format Conventional Commits a
 ---
 
 ## Checkpoint: Complete
-- [ ] Tous les critères de succès de `SPEC.md` sont remplis
-- [ ] Arbre Git propre et synchronisé avec `NewGamer62/portfolio`
+- [x] Tous les critères de succès de `SPEC.md` sont remplis
+- [x] Arbre Git propre et synchronisé avec `NewGamer62/portfolio`

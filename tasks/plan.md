@@ -42,37 +42,37 @@ Task 2: Types + Couche Données (Obsidian + WP) + Tests d'intégrité
 ## Task List
 
 ### Phase 1: Foundation & Data
-- [ ] Task 1: Initialiser le dépôt Git et la toolchain Vue 3 + Vite + TS + Tailwind v4 + Qualité
-- [ ] Task 2: Définir les contrats TypeScript, les utilitaires et la couche de données fusionnée
+- [x] Task 1: Initialiser le dépôt Git et la toolchain Vue 3 + Vite + TS + Tailwind v4 + Qualité
+- [x] Task 2: Définir les contrats TypeScript, les utilitaires et la couche de données fusionnée
 
 ### Checkpoint: Foundation
-- [ ] `npm run typecheck`, `npm run lint`, `npm run test` et `npm run build` passent à 0 erreur
-- [ ] Les données projets/stack reflètent fidèlement WordPress + Obsidian sans secret ni PII sensible
+- [x] `npm run typecheck`, `npm run lint`, `npm run test` et `npm run build` passent à 0 erreur
+- [x] Les données projets/stack reflètent fidèlement WordPress + Obsidian sans secret ni PII sensible
 
 ### Phase 2: IDE Shell & Portfolio Views
-- [ ] Task 3: Implémenter `useIdeWorkspace`, le shell IDE (`TitleBar`, `SidebarExplorer`, `EditorTabs`, `StatusBar`) et la vue `OverviewView` (`README.md`)
-- [ ] Task 4: Implémenter `ProjectsView` (filtrable) et `ProjectDetailView` (fiches détaillées dans `projects/`)
-- [ ] Task 5: Implémenter `StackView` (`stack.config.ts`), `TimelineView` (`parcours.log`) et `ContactView` (`contact.json`)
+- [x] Task 3: Implémenter `useIdeWorkspace`, le shell IDE (`TitleBar`, `SidebarExplorer`, `EditorTabs`, `StatusBar`) et la vue `OverviewView` (`README.md`)
+- [x] Task 4: Implémenter `ProjectsView` (filtrable) et `ProjectDetailView` (fiches détaillées dans `projects/`)
+- [x] Task 5: Implémenter `StackView` (`stack.config.ts`), `TimelineView` (`parcours.log`) et `ContactView` (`contact.json`)
 
 ### Checkpoint: Core Portfolio
-- [ ] Tous les onglets s'ouvrent, basculent et se ferment sans erreur
-- [ ] Les 8 études de cas, les 5 pôles de stack, le parcours et le contact statique sont navigables et testés
+- [x] Tous les onglets s'ouvrent, basculent et se ferment sans erreur
+- [x] Les 8 études de cas, les 5 pôles de stack, le parcours et le contact statique sont navigables et testés
 
 ### Phase 3: AI IDE Features & Responsive Polish
-- [ ] Task 6: Implémenter `CommandPalette` (`Ctrl+K` / `Cmd+K`) et `AgentPanel` (assistant IA local déterministe)
-- [ ] Task 7: Finaliser les tiroirs mobiles (`< 768px`), l'accessibilité clavier et valider le rendu via `/browser`
+- [x] Task 6: Implémenter `CommandPalette` (`Ctrl+K` / `Cmd+K`) et `AgentPanel` (assistant IA local déterministe)
+- [x] Task 7: Finaliser les tiroirs mobiles (`< 768px`), l'accessibilité clavier et valider le rendu via `/browser`
 
 ### Checkpoint: IDE IA & Browser Verification
-- [ ] Aucun débordement horizontal ni erreur console en `1440px` et `390px`
-- [ ] Navigation complète possible au clavier (`Tab`, `Ctrl+K`, `Escape`)
+- [x] Aucun débordement horizontal ni erreur console en `1440px` et `390px`
+- [x] Navigation complète possible au clavier (`Tab`, `Ctrl+K`, `Escape`)
 
 ### Phase 4: Ship, WordPress & Obsidian
-- [ ] Task 8: Rédiger le `README.md` vitrine, configurer CI/CD GitHub Actions, créer `NewGamer62/portfolio` et déployer sur GitHub Pages
-- [ ] Task 9: Ajouter le lien vers le portfolio déployé sur WordPress (`ecv.jrcan.dev/noagaillard/`) et synchroniser Obsidian
+- [x] Task 8: Rédiger le `README.md` vitrine, configurer CI/CD GitHub Actions, créer `NewGamer62/portfolio` et déployer sur GitHub Pages
+- [x] Task 9: Ajouter le lien vers le portfolio déployé sur WordPress (`ecv.jrcan.dev/noagaillard/`) et synchroniser Obsidian
 
 ### Checkpoint: Complete
-- [ ] Tous les critères de succès de `SPEC.md` sont vérifiés en production
-- [ ] Historique Git composé uniquement de commits atomiques propres
+- [x] Tous les critères de succès de `SPEC.md` sont vérifiés en production
+- [x] Historique Git composé uniquement de commits atomiques propres
 
 ## Risks and Mitigations
 
