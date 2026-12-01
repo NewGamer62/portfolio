@@ -3,8 +3,8 @@ import tailwindcss from '@tailwindcss/vite'
 import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vite'
 
-export default defineConfig(({ command }) => ({
-  base: command === 'build' ? '/portfolio/' : '/',
+export default defineConfig(({ mode }) => ({
+  base: mode === 'production' ? '/portfolio/' : '/',
   plugins: [vue(), tailwindcss()],
   resolve: {
     alias: {

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { X } from 'lucide-vue-next'
+import { nextTick, ref, watch } from 'vue'
 import type { IdeFileId, IdeTab } from '@/types/ide'
 
 interface Props {
@@ -7,12 +8,28 @@ interface Props {
   activeTabId: IdeFileId
 }
 
-defineProps<Props>()
+const props = defineProps<Props>()
 
 const emit = defineEmits<{
   select: [tabId: IdeFileId]
   close: [tabId: IdeFileId]
 }>()
+
+const tabElements = ref<Record<string, HTMLElement>>({})
+
+function setTabRef(id: IdeFileId, el: unknown): void {
+  if (el instanceof HTMLElement) {
+    tabElements.value[id] = el
+  }
+}
+
+watch(
+  () => props.activeTabId,
+  async (id) => {
+    await nextTick()
+    tabElements.value[id]?.scrollIntoView?.({ inline: 'nearest', block: 'nearest' })
+  },
+)
 </script>
 
 <template>
@@ -23,6 +40,7 @@ const emit = defineEmits<{
     <div
       v-for="tab in tabs"
       :key="tab.id"
+      :ref="(el) => setTabRef(tab.id, el)"
       class="flex shrink-0 items-center border-r border-zinc-800 transition-colors"
       :class="
         tab.id === activeTabId

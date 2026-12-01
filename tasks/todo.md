@@ -163,14 +163,14 @@ Chaque tâche se termine par un commit atomique au format Conventional Commits a
 **Description:** Créer les données et composables `src/data/agent.ts`, `src/composables/useCommandPalette.ts` et `src/composables/useAgentPanel.ts`, puis les composants `CommandPalette.vue` (raccourci clavier `Ctrl+K` / `Cmd+K`, navigation flèches + `Enter` + `Escape`) et `AgentPanel.vue` (panneau droit rétractable avec prompts rapides et recherche locale déterministe renvoyant des liens cliquables vers les onglets/projets).
 
 **Acceptance criteria:**
-- [ ] `Ctrl+K` / `Cmd+K` ouvre la Command Palette, filtre fichiers/projets/technos et navigue vers la cible sélectionnée.
-- [ ] `AgentPanel` répond instantanément aux 4 prompts rapides et aux mots-clés libres (ex: `ollama`, `go`, `stage`, `docker`) sans aucune requête réseau ni clé API.
-- [ ] Tests unitaires pour `useCommandPalette` et `useAgentPanel`.
-- [ ] Commit atomique `feat(ai-ide): add command palette and deterministic agent assistant panel`.
+- [x] `Ctrl+K` / `Cmd+K` ouvre la Command Palette, filtre fichiers/projets/technos et navigue vers la cible sélectionnée.
+- [x] `AgentPanel` répond instantanément aux 4 prompts rapides et aux mots-clés libres (ex: `ollama`, `go`, `stage`, `docker`) sans aucune requête réseau ni clé API.
+- [x] Tests unitaires pour `useCommandPalette` et `useAgentPanel`.
+- [x] Commit atomique `feat(ai-ide): add command palette and deterministic agent assistant panel`.
 
 **Verification:**
-- [ ] Tests pass: `npm run test`
-- [ ] Typecheck & Build: `npm run typecheck && npm run lint && npm run build`
+- [x] Tests pass: `npm run test`
+- [x] Typecheck & Build: `npm run typecheck && npm run lint && npm run build`
 
 **Dependencies:** Task 4, Task 5
 
@@ -191,14 +191,14 @@ Chaque tâche se termine par un commit atomique au format Conventional Commits a
 **Description:** Ajuster le shell IDE sous `768px` (tiroirs escamotables pour l'explorateur et le panneau AI Assistant, barre d'onglets scrollable, cibles tactiles >= 44px), vérifier le contraste WCAG 2.2 AA et la navigation clavier, puis lancer `vite preview` et auditer en réel via le subagent `browser` sur desktop (`1440x900`) et mobile (`390x844`). Arrêter le serveur local immédiatement après vérification.
 
 **Acceptance criteria:**
-- [ ] Zéro erreur console, zéro débordement horizontal sur `1440px` et `390px`.
-- [ ] Tous les flux principaux (onglets, filtres projets, Command Palette, panneau AI Assistant, copie email) fonctionnent dans le navigateur.
-- [ ] Processus `vite preview` arrêté après audit (`system_free_port` / `manage_task`).
-- [ ] Commit atomique `fix(ui): polish mobile drawers, accessibility and responsive layout`.
+- [x] Zéro erreur console, zéro débordement horizontal sur `1440px` et `390px`.
+- [x] Tous les flux principaux (onglets, filtres projets, Command Palette, panneau AI Assistant, copie email) fonctionnent dans le navigateur.
+- [x] Processus `vite preview` arrêté après audit (`system_free_port` / `manage_task`).
+- [x] Commit atomique `fix(ui): polish mobile drawers, accessibility and responsive layout`.
 
 **Verification:**
-- [ ] Tests pass: `npm run test && npm run typecheck && npm run lint && npm run build`
-- [ ] Manual/Browser check: Audit visuel desktop + mobile via subagent `browser`
+- [x] Tests pass: `npm run test && npm run typecheck && npm run lint && npm run build`
+- [x] Manual/Browser check: Audit visuel desktop + mobile via subagent `browser`
 
 **Dependencies:** Task 6
 
@@ -214,8 +214,8 @@ Chaque tâche se termine par un commit atomique au format Conventional Commits a
 ---
 
 ## Checkpoint: After Tasks 6-7 (IDE IA & Browser Verification)
-- [ ] Rendu desktop et mobile validé visuellement sans erreur console
-- [ ] `npm run test:coverage` et `npm run build` passent proprement
+- [x] Rendu desktop et mobile validé visuellement sans erreur console
+- [x] `npm run test:coverage` et `npm run build` passent proprement
 
 ---
 

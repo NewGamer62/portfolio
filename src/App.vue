@@ -52,12 +52,21 @@ const {
 const agentPanelOpen = ref(true)
 const mobileSidebarOpen = ref(false)
 const mobileAgentOpen = ref(false)
+const isDesktopXl = ref(typeof window !== 'undefined' ? window.innerWidth >= 1280 : true)
+
+const isAgentToggleActive = computed(() =>
+  isDesktopXl.value ? agentPanelOpen.value : mobileAgentOpen.value,
+)
 
 const activeProject = computed(() => {
   if (!activeTabId.value.startsWith('project:')) return null
   const slug = activeTabId.value.slice('project:'.length)
   return projects.find((project) => project.slug === slug) ?? null
 })
+
+function handleResize(): void {
+  isDesktopXl.value = window.innerWidth >= 1280
+}
 
 function handleOpenFile(fileId: IdeFileId): void {
   openFile(fileId)
@@ -102,10 +111,12 @@ function handleGlobalKeydown(event: KeyboardEvent): void {
 
 onMounted(() => {
   window.addEventListener('keydown', handleGlobalKeydown)
+  window.addEventListener('resize', handleResize)
 })
 
 onUnmounted(() => {
   window.removeEventListener('keydown', handleGlobalKeydown)
+  window.removeEventListener('resize', handleResize)
 })
 </script>
 
@@ -113,7 +124,7 @@ onUnmounted(() => {
   <div class="flex h-screen flex-col overflow-hidden bg-zinc-950 text-zinc-100">
     <TitleBar
       workspace-name="noa-gaillard.portfolio"
-      :agent-panel-open="agentPanelOpen || mobileAgentOpen"
+      :agent-panel-open="isAgentToggleActive"
       @open-command-palette="openPalette"
       @toggle-agent-panel="handleToggleAgent"
       @toggle-mobile-sidebar="mobileSidebarOpen = !mobileSidebarOpen"
@@ -178,6 +189,45 @@ onUnmounted(() => {
           @close="agentPanelOpen = false"
           @open-file="handleOpenFile"
         />
+      </div>
+
+      <div
+        v-if="mobileSidebarOpen"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Explorateur mobile"
+        class="fixed inset-0 z-40 flex bg-zinc-950/75 backdrop-blur-xs md:hidden"
+        @click.self="mobileSidebarOpen = false"
+      >
+        <div class="flex h-full shadow-2xl">
+          <SidebarExplorer
+            :nodes="fileTree"
+            :active-tab-id="activeTabId"
+            :projects-expanded="projectsFolderExpanded"
+            @open-file="handleOpenFile"
+            @toggle-projects-folder="projectsFolderExpanded = !projectsFolderExpanded"
+          />
+        </div>
+      </div>
+
+      <div
+        v-if="mobileAgentOpen"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Assistant IA mobile"
+        class="fixed inset-0 z-40 flex justify-end bg-zinc-950/75 backdrop-blur-xs xl:hidden"
+        @click.self="mobileAgentOpen = false"
+      >
+        <div class="flex h-full shadow-2xl">
+          <AgentPanel
+            :messages="agentMessages"
+            :presets="agentPresets"
+            @ask="askAgent"
+            @clear="clearAgent"
+            @close="mobileAgentOpen = false"
+            @open-file="handleOpenFile"
+          />
+        </div>
       </div>
     </div>
 

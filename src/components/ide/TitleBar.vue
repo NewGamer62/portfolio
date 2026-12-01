@@ -23,7 +23,7 @@ const emit = defineEmits<{
       <button
         type="button"
         aria-label="Ouvrir l'explorateur de fichiers"
-        class="inline-flex h-8 w-8 items-center justify-center rounded-md text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100 focus-visible:outline-2 focus-visible:outline-cyan-400 md:hidden"
+        class="inline-flex h-11 w-11 items-center justify-center rounded-md text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100 focus-visible:outline-2 focus-visible:outline-cyan-400 md:hidden"
         @click="emit('toggleMobileSidebar')"
       >
         <Menu class="h-4 w-4" />
@@ -58,7 +58,7 @@ const emit = defineEmits<{
       <button
         type="button"
         aria-label="Rechercher"
-        class="inline-flex h-8 w-8 items-center justify-center rounded-md text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100 focus-visible:outline-2 focus-visible:outline-cyan-400 sm:hidden"
+        class="inline-flex h-11 w-11 items-center justify-center rounded-md text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100 focus-visible:outline-2 focus-visible:outline-cyan-400 sm:hidden"
         @click="emit('openCommandPalette')"
       >
         <Search class="h-4 w-4" />
@@ -67,7 +67,8 @@ const emit = defineEmits<{
       <button
         type="button"
         :aria-pressed="agentPanelOpen"
-        class="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 font-mono text-xs transition-colors focus-visible:outline-2 focus-visible:outline-cyan-400"
+        aria-label="Basculer le panneau AI Assistant"
+        class="inline-flex min-h-9 items-center gap-1.5 rounded-md border px-2.5 py-1.5 font-mono text-xs transition-colors focus-visible:outline-2 focus-visible:outline-cyan-400"
         :class="
           agentPanelOpen
             ? 'border-cyan-500/40 bg-cyan-500/10 text-cyan-300'
