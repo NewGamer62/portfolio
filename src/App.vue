@@ -5,17 +5,31 @@ import SidebarExplorer from '@/components/ide/SidebarExplorer.vue'
 import StatusBar from '@/components/ide/StatusBar.vue'
 import TitleBar from '@/components/ide/TitleBar.vue'
 import OverviewView from '@/components/views/OverviewView.vue'
+import ProjectDetailView from '@/components/views/ProjectDetailView.vue'
+import ProjectsView from '@/components/views/ProjectsView.vue'
 import { useIdeWorkspace } from '@/composables/useIdeWorkspace'
+import { projects } from '@/data/projects'
 
-const { fileTree, openTabs, activeTabId, activeTab, projectsFolderExpanded, openFile, closeTab } =
-  useIdeWorkspace()
+const {
+  fileTree,
+  openTabs,
+  activeTabId,
+  activeTab,
+  projectsFolderExpanded,
+  selectedTechFilter,
+  openFile,
+  closeTab,
+  openProjectsWithFilter,
+} = useIdeWorkspace()
 
 const agentPanelOpen = ref(false)
 const mobileSidebarOpen = ref(false)
 
-const activeProjectSlug = computed(() =>
-  activeTabId.value.startsWith('project:') ? activeTabId.value.slice('project:'.length) : null,
-)
+const activeProject = computed(() => {
+  if (!activeTabId.value.startsWith('project:')) return null
+  const slug = activeTabId.value.slice('project:'.length)
+  return projects.find((project) => project.slug === slug) ?? null
+})
 </script>
 
 <template>
@@ -54,8 +68,23 @@ const activeProjectSlug = computed(() =>
 
         <main class="min-h-0 flex-1 overflow-y-auto">
           <OverviewView v-if="activeTabId === 'overview'" @open-file="openFile" />
+
+          <ProjectsView
+            v-else-if="activeTabId === 'projects'"
+            :active-tech-filter="selectedTechFilter"
+            @open-project="(slug) => openFile(`project:${slug}`)"
+            @clear-tech-filter="selectedTechFilter = null"
+          />
+
+          <ProjectDetailView
+            v-else-if="activeProject"
+            :project="activeProject"
+            @back-to-projects="openFile('projects')"
+            @select-tech="openProjectsWithFilter"
+          />
+
           <div v-else class="p-6 font-mono text-sm text-zinc-400">
-            Vue en cours d'implémentation : {{ activeProjectSlug ?? activeTabId }}
+            Vue en cours d'implémentation : {{ activeTabId }}
           </div>
         </main>
       </div>
