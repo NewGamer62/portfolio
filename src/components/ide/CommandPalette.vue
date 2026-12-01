@@ -1,0 +1,148 @@
+<script setup lang="ts">
+import { CornerDownLeft, ExternalLink, FileText, FolderGit2, Search, X } from 'lucide-vue-next'
+import { nextTick, ref, watch } from 'vue'
+import type { CommandItem, IdeFileId } from '@/types/ide'
+
+interface Props {
+  isOpen: boolean
+  query: string
+  selectedIndex: number
+  items: CommandItem[]
+}
+
+const props = defineProps<Props>()
+
+const emit = defineEmits<{
+  close: []
+  'update:query': [value: string]
+  moveSelection: [delta: number]
+  selectItem: [item: CommandItem]
+  openFile: [fileId: IdeFileId]
+}>()
+
+const inputRef = ref<HTMLInputElement | null>(null)
+
+watch(
+  () => props.isOpen,
+  async (open) => {
+    if (open) {
+      await nextTick()
+      inputRef.value?.focus()
+    }
+  },
+)
+
+function handleEnter(): void {
+  const item = props.items[props.selectedIndex]
+  if (item) {
+    emit('selectItem', item)
+  }
+}
+
+function iconFor(category: CommandItem['category']) {
+  switch (category) {
+    case 'Projet':
+      return FolderGit2
+    case 'Action':
+      return ExternalLink
+    default:
+      return FileText
+  }
+}
+</script>
+
+<template>
+  <Teleport to="body">
+    <div
+      v-if="isOpen"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Palette de commandes"
+      class="fixed inset-0 z-50 flex items-start justify-center bg-zinc-950/75 px-4 pt-16 backdrop-blur-xs"
+      @click.self="emit('close')"
+    >
+      <div
+        class="w-full max-w-xl overflow-hidden rounded-xl border border-zinc-700 bg-zinc-900 shadow-2xl"
+      >
+        <div class="flex items-center gap-3 border-b border-zinc-800 px-4 py-3">
+          <Search class="h-4 w-4 shrink-0 text-cyan-400" />
+          <input
+            ref="inputRef"
+            :value="query"
+            type="text"
+            placeholder="Aller à un fichier, un projet ou une technologie..."
+            aria-label="Rechercher dans le portfolio"
+            class="w-full bg-transparent text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none"
+            @input="emit('update:query', ($event.target as HTMLInputElement).value)"
+            @keydown.down.prevent="emit('moveSelection', 1)"
+            @keydown.up.prevent="emit('moveSelection', -1)"
+            @keydown.enter.prevent="handleEnter"
+            @keydown.escape.prevent="emit('close')"
+          />
+          <button
+            type="button"
+            aria-label="Fermer la palette de commandes"
+            class="rounded p-1 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100"
+            @click="emit('close')"
+          >
+            <X class="h-4 w-4" />
+          </button>
+        </div>
+
+        <ul
+          v-if="items.length > 0"
+          role="listbox"
+          aria-label="Résultats de recherche"
+          class="max-h-80 overflow-y-auto p-2"
+        >
+          <li v-for="(item, index) in items" :key="item.id">
+            <button
+              type="button"
+              role="option"
+              :aria-selected="index === selectedIndex"
+              class="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left transition-colors"
+              :class="
+                index === selectedIndex
+                  ? 'bg-cyan-500/15 text-zinc-100'
+                  : 'text-zinc-300 hover:bg-zinc-800/80'
+              "
+              @click="emit('selectItem', item)"
+            >
+              <div class="flex min-w-0 items-center gap-3">
+                <component
+                  :is="iconFor(item.category)"
+                  class="h-4 w-4 shrink-0"
+                  :class="index === selectedIndex ? 'text-cyan-400' : 'text-zinc-500'"
+                />
+                <div class="min-w-0">
+                  <div class="truncate font-mono text-xs font-semibold">{{ item.label }}</div>
+                  <div class="truncate text-xs text-zinc-400">{{ item.description }}</div>
+                </div>
+              </div>
+
+              <div class="flex shrink-0 items-center gap-2">
+                <span
+                  class="rounded border border-zinc-700 bg-zinc-950 px-1.5 py-0.5 font-mono text-[10px] text-zinc-400"
+                >
+                  {{ item.category }}
+                </span>
+                <CornerDownLeft v-if="index === selectedIndex" class="h-3.5 w-3.5 text-cyan-400" />
+              </div>
+            </button>
+          </li>
+        </ul>
+
+        <div v-else class="px-4 py-8 text-center text-sm text-zinc-400">
+          Aucun résultat pour « {{ query }} ».
+        </div>
+
+        <div
+          class="flex items-center justify-between border-t border-zinc-800 bg-zinc-950/70 px-4 py-2 font-mono text-[11px] text-zinc-500"
+        >
+          <span>↑↓ naviguer · Entrée ouvrir</span>
+          <span>Échap fermer</span>
+        </div>
+      </div>
+    </div>
+  </Teleport>
+</template>

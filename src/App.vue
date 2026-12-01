@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
+import AgentPanel from '@/components/ide/AgentPanel.vue'
+import CommandPalette from '@/components/ide/CommandPalette.vue'
 import EditorTabs from '@/components/ide/EditorTabs.vue'
 import SidebarExplorer from '@/components/ide/SidebarExplorer.vue'
 import StatusBar from '@/components/ide/StatusBar.vue'
@@ -10,8 +12,11 @@ import ProjectDetailView from '@/components/views/ProjectDetailView.vue'
 import ProjectsView from '@/components/views/ProjectsView.vue'
 import StackView from '@/components/views/StackView.vue'
 import TimelineView from '@/components/views/TimelineView.vue'
+import { useAgentPanel } from '@/composables/useAgentPanel'
+import { useCommandPalette } from '@/composables/useCommandPalette'
 import { useIdeWorkspace } from '@/composables/useIdeWorkspace'
 import { projects } from '@/data/projects'
+import type { CommandItem, IdeFileId } from '@/types/ide'
 
 const {
   fileTree,
@@ -25,13 +30,82 @@ const {
   openProjectsWithFilter,
 } = useIdeWorkspace()
 
-const agentPanelOpen = ref(false)
+const {
+  isOpen: paletteOpen,
+  query: paletteQuery,
+  selectedIndex: paletteSelectedIndex,
+  filteredItems: paletteItems,
+  open: openPalette,
+  close: closePalette,
+  toggle: togglePalette,
+  setQuery: setPaletteQuery,
+  moveSelection: movePaletteSelection,
+} = useCommandPalette()
+
+const {
+  presets: agentPresets,
+  messages: agentMessages,
+  ask: askAgent,
+  clear: clearAgent,
+} = useAgentPanel()
+
+const agentPanelOpen = ref(true)
 const mobileSidebarOpen = ref(false)
+const mobileAgentOpen = ref(false)
 
 const activeProject = computed(() => {
   if (!activeTabId.value.startsWith('project:')) return null
   const slug = activeTabId.value.slice('project:'.length)
   return projects.find((project) => project.slug === slug) ?? null
+})
+
+function handleOpenFile(fileId: IdeFileId): void {
+  openFile(fileId)
+  mobileSidebarOpen.value = false
+  mobileAgentOpen.value = false
+}
+
+function handleToggleAgent(): void {
+  if (window.innerWidth < 1280) {
+    mobileAgentOpen.value = !mobileAgentOpen.value
+  } else {
+    agentPanelOpen.value = !agentPanelOpen.value
+  }
+}
+
+function handleCommandSelect(item: CommandItem): void {
+  if (item.targetFileId) {
+    handleOpenFile(item.targetFileId)
+  } else if (item.externalUrl) {
+    window.open(item.externalUrl, '_blank', 'noopener,noreferrer')
+  }
+  closePalette()
+}
+
+function handleGlobalKeydown(event: KeyboardEvent): void {
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+    event.preventDefault()
+    togglePalette()
+    return
+  }
+
+  if (event.key === 'Escape') {
+    if (paletteOpen.value) {
+      closePalette()
+    } else if (mobileSidebarOpen.value) {
+      mobileSidebarOpen.value = false
+    } else if (mobileAgentOpen.value) {
+      mobileAgentOpen.value = false
+    }
+  }
+}
+
+onMounted(() => {
+  window.addEventListener('keydown', handleGlobalKeydown)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('keydown', handleGlobalKeydown)
 })
 </script>
 
@@ -39,18 +113,19 @@ const activeProject = computed(() => {
   <div class="flex h-screen flex-col overflow-hidden bg-zinc-950 text-zinc-100">
     <TitleBar
       workspace-name="noa-gaillard.portfolio"
-      :agent-panel-open="agentPanelOpen"
-      @toggle-agent-panel="agentPanelOpen = !agentPanelOpen"
+      :agent-panel-open="agentPanelOpen || mobileAgentOpen"
+      @open-command-palette="openPalette"
+      @toggle-agent-panel="handleToggleAgent"
       @toggle-mobile-sidebar="mobileSidebarOpen = !mobileSidebarOpen"
     />
 
-    <div class="flex min-h-0 flex-1 overflow-hidden">
+    <div class="relative flex min-h-0 flex-1 overflow-hidden">
       <div class="hidden md:flex">
         <SidebarExplorer
           :nodes="fileTree"
           :active-tab-id="activeTabId"
           :projects-expanded="projectsFolderExpanded"
-          @open-file="openFile"
+          @open-file="handleOpenFile"
           @toggle-projects-folder="projectsFolderExpanded = !projectsFolderExpanded"
         />
       </div>
@@ -59,7 +134,7 @@ const activeProject = computed(() => {
         <EditorTabs
           :tabs="openTabs"
           :active-tab-id="activeTabId"
-          @select="openFile"
+          @select="handleOpenFile"
           @close="closeTab"
         />
 
@@ -70,19 +145,19 @@ const activeProject = computed(() => {
         </div>
 
         <main class="min-h-0 flex-1 overflow-y-auto">
-          <OverviewView v-if="activeTabId === 'overview'" @open-file="openFile" />
+          <OverviewView v-if="activeTabId === 'overview'" @open-file="handleOpenFile" />
 
           <ProjectsView
             v-else-if="activeTabId === 'projects'"
             :active-tech-filter="selectedTechFilter"
-            @open-project="(slug) => openFile(`project:${slug}`)"
+            @open-project="(slug) => handleOpenFile(`project:${slug}`)"
             @clear-tech-filter="selectedTechFilter = null"
           />
 
           <ProjectDetailView
             v-else-if="activeProject"
             :project="activeProject"
-            @back-to-projects="openFile('projects')"
+            @back-to-projects="handleOpenFile('projects')"
             @select-tech="openProjectsWithFilter"
           />
 
@@ -93,8 +168,31 @@ const activeProject = computed(() => {
           <ContactView v-else-if="activeTabId === 'contact'" />
         </main>
       </div>
+
+      <div v-if="agentPanelOpen" class="hidden xl:flex">
+        <AgentPanel
+          :messages="agentMessages"
+          :presets="agentPresets"
+          @ask="askAgent"
+          @clear="clearAgent"
+          @close="agentPanelOpen = false"
+          @open-file="handleOpenFile"
+        />
+      </div>
     </div>
 
     <StatusBar />
+
+    <CommandPalette
+      :is-open="paletteOpen"
+      :query="paletteQuery"
+      :selected-index="paletteSelectedIndex"
+      :items="paletteItems"
+      @close="closePalette"
+      @update:query="setPaletteQuery"
+      @move-selection="movePaletteSelection"
+      @select-item="handleCommandSelect"
+      @open-file="handleOpenFile"
+    />
   </div>
 </template>
