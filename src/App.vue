@@ -4,9 +4,12 @@ import EditorTabs from '@/components/ide/EditorTabs.vue'
 import SidebarExplorer from '@/components/ide/SidebarExplorer.vue'
 import StatusBar from '@/components/ide/StatusBar.vue'
 import TitleBar from '@/components/ide/TitleBar.vue'
+import ContactView from '@/components/views/ContactView.vue'
 import OverviewView from '@/components/views/OverviewView.vue'
 import ProjectDetailView from '@/components/views/ProjectDetailView.vue'
 import ProjectsView from '@/components/views/ProjectsView.vue'
+import StackView from '@/components/views/StackView.vue'
+import TimelineView from '@/components/views/TimelineView.vue'
 import { useIdeWorkspace } from '@/composables/useIdeWorkspace'
 import { projects } from '@/data/projects'
 
@@ -83,9 +86,11 @@ const activeProject = computed(() => {
             @select-tech="openProjectsWithFilter"
           />
 
-          <div v-else class="p-6 font-mono text-sm text-zinc-400">
-            Vue en cours d'implémentation : {{ activeTabId }}
-          </div>
+          <StackView v-else-if="activeTabId === 'stack'" @select-tech="openProjectsWithFilter" />
+
+          <TimelineView v-else-if="activeTabId === 'timeline'" />
+
+          <ContactView v-else-if="activeTabId === 'contact'" />
         </main>
       </div>
     </div>

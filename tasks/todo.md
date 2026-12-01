@@ -74,14 +74,14 @@ Chaque tâche se termine par un commit atomique au format Conventional Commits a
 **Description:** Créer le composable `useIdeWorkspace.ts` (gestion des onglets ouverts, onglet actif, ouverture de projet dans un onglet dédié, fermeture avec fallback propre), les composants du shell IDE (`TitleBar.vue`, `SidebarExplorer.vue`, `EditorTabs.vue`, `StatusBar.vue`) et la vue d'accueil `OverviewView.vue` correspondant à `README.md` (Hero, pitch Fullstack & IA, disponibilité stage mars 2027, accès rapides Projets & CV PDF `CV-as-Code`).
 
 **Acceptance criteria:**
-- [ ] `README.md` est ouvert par défaut au lancement et présente immédiatement le profil et les boutons d'action sans barrière de lecture.
-- [ ] Cliquer un fichier dans `SidebarExplorer` l'ouvre sans doublon dans `EditorTabs` et active la vue associée.
-- [ ] Les tests unitaires de `useIdeWorkspace.ts` couvrent ouverture, déduplication, fermeture et fallback.
-- [ ] Commit atomique `feat(ide): add workspace composable, ide shell and overview view`.
+- [x] `README.md` est ouvert par défaut au lancement et présente immédiatement le profil et les boutons d'action sans barrière de lecture.
+- [x] Cliquer un fichier dans `SidebarExplorer` l'ouvre sans doublon dans `EditorTabs` et active la vue associée.
+- [x] Les tests unitaires de `useIdeWorkspace.ts` couvrent ouverture, déduplication, fermeture et fallback.
+- [x] Commit atomique `feat(ide): add workspace composable, ide shell and overview view`.
 
 **Verification:**
-- [ ] Tests pass: `npm run test`
-- [ ] Typecheck & Build: `npm run typecheck && npm run lint && npm run build`
+- [x] Tests pass: `npm run test`
+- [x] Typecheck & Build: `npm run typecheck && npm run lint && npm run build`
 
 **Dependencies:** Task 2
 
@@ -103,14 +103,14 @@ Chaque tâche se termine par un commit atomique au format Conventional Commits a
 **Description:** Créer la vue catalogue `ProjectsView.vue` (filtrable par catégorie et technologie, distinction entre les 8 études de cas phares et les réalisations complémentaires) ainsi que `ProjectDetailView.vue` pour inspecter chaque projet comme un fichier sous `projects/<slug>.md` (contexte, architecture, stack, résultats, liens GitHub/démo). Brancher l'ouverture d'un projet depuis l'explorateur et depuis la grille.
 
 **Acceptance criteria:**
-- [ ] Le filtrage par catégorie/techno met à jour la liste en temps réel sans rechargement.
-- [ ] Cliquer sur un projet ouvre un onglet `projects/<slug>.md` affichant sa fiche complète.
-- [ ] Test composant `@vue/test-utils` vérifiant le filtrage et l'ouverture d'une fiche projet.
-- [ ] Commit atomique `feat(projects): add filterable projects view and case study detail view`.
+- [x] Le filtrage par catégorie/techno met à jour la liste en temps réel sans rechargement.
+- [x] Cliquer sur un projet ouvre un onglet `projects/<slug>.md` affichant sa fiche complète.
+- [x] Test composant `@vue/test-utils` vérifiant le filtrage et l'ouverture d'une fiche projet.
+- [x] Commit atomique `feat(projects): add filterable projects view and case study detail view`.
 
 **Verification:**
-- [ ] Tests pass: `npm run test`
-- [ ] Typecheck & Build: `npm run typecheck && npm run lint && npm run build`
+- [x] Tests pass: `npm run test`
+- [x] Typecheck & Build: `npm run typecheck && npm run lint && npm run build`
 
 **Dependencies:** Task 3
 
@@ -130,14 +130,14 @@ Chaque tâche se termine par un commit atomique au format Conventional Commits a
 **Description:** Créer les vues correspondant aux fichiers `stack.config.ts` (`StackView.vue` : 5 catégories de technologies avec niveau/contexte d'usage et lien vers les projets associés), `parcours.log` (`TimelineView.vue` : formation BUT 3 IUT de Calais, stage BUT 2 Project206Saas, réalisations marquantes) et `contact.json` (`ContactView.vue` : bloc 100% statique avec copie d'email `noagaillard0210@gmail.com`, `mailto:`, GitHub, LinkedIn et téléchargement CV PDF `CV-as-Code`).
 
 **Acceptance criteria:**
-- [ ] `StackView.vue` affiche les 5 pôles techniques à jour (incluant Go, .NET 10, MCP, Typst, Docker/K8s, Vue 3, Python/Ollama).
-- [ ] `ContactView.vue` permet de copier l'adresse `noagaillard0210@gmail.com` dans le presse-papiers avec retour visuel accessible.
-- [ ] Tests composants vérifiant le rendu des 3 vues et la copie d'email.
-- [ ] Commit atomique `feat(views): add stack, timeline and static contact views`.
+- [x] `StackView.vue` affiche les 5 pôles techniques à jour (incluant Go, .NET 10, MCP, Typst, Docker/K8s, Vue 3, Python/Ollama).
+- [x] `ContactView.vue` permet de copier l'adresse `noagaillard0210@gmail.com` dans le presse-papiers avec retour visuel accessible.
+- [x] Tests composants vérifiant le rendu des 3 vues et la copie d'email.
+- [x] Commit atomique `feat(views): add stack, timeline and static contact views`.
 
 **Verification:**
-- [ ] Tests pass: `npm run test`
-- [ ] Typecheck & Build: `npm run typecheck && npm run lint && npm run build`
+- [x] Tests pass: `npm run test`
+- [x] Typecheck & Build: `npm run typecheck && npm run lint && npm run build`
 
 **Dependencies:** Task 3
 
@@ -153,8 +153,8 @@ Chaque tâche se termine par un commit atomique au format Conventional Commits a
 ---
 
 ## Checkpoint: After Tasks 3-5 (Core Portfolio)
-- [ ] `npm run typecheck && npm run lint && npm run test && npm run build` passent à 0 erreur
-- [ ] Toutes les vues principales sont navigables depuis la barre latérale et les onglets
+- [x] `npm run typecheck && npm run lint && npm run test && npm run build` passent à 0 erreur
+- [x] Toutes les vues principales sont navigables depuis la barre latérale et les onglets
 
 ---
 
