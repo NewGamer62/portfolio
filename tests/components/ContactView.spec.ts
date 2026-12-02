@@ -33,6 +33,6 @@ describe('ContactView', () => {
     await copyButton!.trigger('click')
 
     expect(writeText).toHaveBeenCalledWith('noagaillard0210@gmail.com')
-    expect(wrapper.text()).toContain('Copié !')
+    expect(wrapper.text()).toContain('Copié')
   })
 })

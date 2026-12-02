@@ -27,6 +27,15 @@ const categories: { id: 'all' | ProjectCategory; label: string }[] = [
   { id: 'frontend', label: 'Frontend' },
 ]
 
+const CATEGORY_LABELS: Record<ProjectCategory, string> = {
+  ia: 'IA',
+  backend: 'Backend',
+  fullstack: 'Fullstack',
+  mobile: 'Mobile',
+  tooling: 'Tooling',
+  frontend: 'Frontend',
+}
+
 function matchesTech(project: ProjectItem, techFilter: string): boolean {
   const needle = techFilter.toLowerCase()
   return project.stack.some((item) => item.toLowerCase().includes(needle))
@@ -57,13 +66,13 @@ function resetFilters(): void {
 
 <template>
   <section class="mx-auto max-w-5xl space-y-8 px-6 py-8">
-    <header class="space-y-4 border-b border-zinc-800 pb-6">
+    <header class="space-y-4 border-b border-[#eef0f5]/[0.08] pb-6">
       <div class="space-y-1.5">
-        <p class="font-mono text-xs text-cyan-400">projects/index.md</p>
-        <h1 class="text-2xl font-bold tracking-tight text-zinc-50 sm:text-3xl">
+        <p class="font-mono text-xs text-[#767e92]">projects/index.md</p>
+        <h1 class="text-3xl font-medium tracking-[-0.02em] text-[#eef0f5]">
           Études de Cas &amp; Réalisations
         </h1>
-        <p class="text-sm text-zinc-400">
+        <p class="text-sm text-[#a3a9b8]">
           8 projets phares sélectionnés et 2 réalisations complémentaires, issus de mes SAE de BUT
           3, de mon stage de BUT 2 et de mes outils open-source.
         </p>
@@ -79,11 +88,11 @@ function resetFilters(): void {
           :key="cat.id"
           type="button"
           :aria-pressed="selectedCategory === cat.id"
-          class="rounded-md border px-3 py-1.5 font-mono text-xs transition-colors focus-visible:outline-2 focus-visible:outline-cyan-400"
+          class="unslop-ease h-8 rounded-lg border px-3 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-[#5b9bff]"
           :class="
             selectedCategory === cat.id
-              ? 'border-cyan-500/50 bg-cyan-500/15 text-cyan-300'
-              : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
+              ? 'border-[#eef0f5]/[0.16] bg-[#1c2130] text-[#eef0f5]'
+              : 'border-[#eef0f5]/[0.08] bg-[#141822] text-[#767e92] hover:border-[#eef0f5]/[0.14] hover:text-[#eef0f5]'
           "
           @click="selectedCategory = cat.id"
         >
@@ -94,26 +103,26 @@ function resetFilters(): void {
           v-if="activeTechFilter"
           type="button"
           aria-label="Retirer le filtre technologique"
-          class="inline-flex items-center gap-1.5 rounded-md border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 font-mono text-xs text-emerald-300 hover:bg-emerald-500/20 focus-visible:outline-2 focus-visible:outline-cyan-400"
+          class="unslop-ease inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#5b9bff]/40 bg-[#1c2130] px-3 font-mono text-xs text-[#eef0f5] transition-colors hover:border-[#5b9bff]/70 focus-visible:outline-2 focus-visible:outline-[#5b9bff]"
           @click="emit('clearTechFilter')"
         >
-          <Filter class="h-3 w-3" />
+          <Filter class="h-3.5 w-3.5 text-[#5b9bff]" :stroke-width="1.5" />
           <span>Techno : {{ activeTechFilter }}</span>
-          <X class="h-3.5 w-3.5" />
+          <X class="h-3.5 w-3.5 text-[#a3a9b8]" :stroke-width="1.5" />
         </button>
       </div>
     </header>
 
     <div
       v-if="filteredProjects.length === 0"
-      class="rounded-lg border border-zinc-800 bg-zinc-950/60 p-8 text-center"
+      class="rounded-xl border border-[#eef0f5]/[0.08] bg-[#141822] p-8 text-center"
     >
-      <p class="text-sm text-zinc-300">
+      <p class="text-sm text-[#a3a9b8]">
         Aucun projet ne correspond à cette combinaison de filtres.
       </p>
       <button
         type="button"
-        class="mt-4 rounded-md border border-zinc-700 bg-zinc-900 px-3 py-1.5 font-mono text-xs text-cyan-300 hover:bg-zinc-800"
+        class="unslop-ease mt-4 rounded-lg border border-[#eef0f5]/[0.10] bg-[#1c2130] px-3.5 py-2 text-xs font-medium text-[#eef0f5] transition-colors hover:bg-[#23293b]"
         @click="resetFilters"
       >
         Réinitialiser les filtres
@@ -121,7 +130,7 @@ function resetFilters(): void {
     </div>
 
     <div v-if="featuredProjects.length > 0" class="space-y-4">
-      <h2 class="font-mono text-xs font-semibold tracking-wider text-zinc-400 uppercase">
+      <h2 class="text-sm font-medium text-[#a3a9b8] tabular-nums">
         Études de cas phares ({{ featuredProjects.length }})
       </h2>
 
@@ -130,56 +139,59 @@ function resetFilters(): void {
           v-for="project in featuredProjects"
           :key="project.id"
           type="button"
-          class="group flex flex-col justify-between rounded-lg border border-zinc-800 bg-zinc-950/70 p-5 text-left transition-colors hover:border-cyan-500/40 hover:bg-zinc-900/90 focus-visible:outline-2 focus-visible:outline-cyan-400"
+          class="unslop-ease group flex flex-col justify-between rounded-xl border border-[#eef0f5]/[0.08] bg-[#141822] p-5 text-left transition-colors hover:border-[#eef0f5]/[0.16] hover:bg-[#181d29] focus-visible:outline-2 focus-visible:outline-[#5b9bff]"
           @click="emit('openProject', project.slug)"
         >
           <div>
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-mono text-xs uppercase text-cyan-400">{{ project.category }}</span>
-              <span class="font-mono text-xs text-zinc-500">{{ project.year }}</span>
+            <div class="flex items-center justify-between gap-2 font-mono text-xs">
+              <span class="text-[#5b9bff]">{{ CATEGORY_LABELS[project.category] }}</span>
+              <span class="tabular-nums text-[#767e92]">{{ project.year }}</span>
             </div>
 
-            <h3 class="mt-2 text-lg font-semibold text-zinc-100 group-hover:text-cyan-300">
+            <h3 class="mt-2.5 text-lg font-medium text-[#eef0f5]">
               {{ project.title }}
             </h3>
-            <p class="mt-1 text-sm font-medium text-zinc-300">
+            <p class="mt-1 text-sm text-[#a3a9b8]">
               {{ project.subtitle }}
             </p>
-            <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-zinc-400">
+            <p class="mt-2.5 line-clamp-3 text-sm leading-relaxed text-[#767e92]">
               {{ project.summary }}
             </p>
           </div>
 
-          <div class="mt-4 flex items-end justify-between gap-3 pt-2">
+          <div class="mt-5 flex items-end justify-between gap-3 pt-1">
             <div class="flex flex-wrap gap-1.5">
               <span
                 v-for="tech in project.stack.slice(0, 5)"
                 :key="tech"
-                class="rounded border border-zinc-800 bg-zinc-900 px-2 py-0.5 font-mono text-[11px] text-zinc-300"
+                class="rounded-md border border-[#eef0f5]/[0.06] bg-[#0e1118] px-2 py-0.5 font-mono text-xs text-[#a3a9b8]"
               >
                 {{ tech }}
               </span>
               <span
                 v-if="project.stack.length > 5"
-                class="rounded border border-zinc-800 bg-zinc-900 px-2 py-0.5 font-mono text-[11px] text-zinc-500"
+                class="rounded-md border border-[#eef0f5]/[0.06] bg-[#0e1118] px-2 py-0.5 font-mono text-xs tabular-nums text-[#767e92]"
               >
                 +{{ project.stack.length - 5 }}
               </span>
             </div>
 
             <span
-              class="inline-flex shrink-0 items-center gap-1 font-mono text-xs text-cyan-400 group-hover:translate-x-0.5 transition-transform"
+              class="unslop-ease inline-flex shrink-0 items-center gap-1 font-mono text-xs text-[#a3a9b8] transition-colors group-hover:text-[#eef0f5]"
             >
               <span>Ouvrir</span>
-              <ArrowRight class="h-3.5 w-3.5" />
+              <ArrowRight class="h-3.5 w-3.5" :stroke-width="1.5" />
             </span>
           </div>
         </button>
       </div>
     </div>
 
-    <div v-if="complementaryProjects.length > 0" class="space-y-4 border-t border-zinc-800 pt-6">
-      <h2 class="font-mono text-xs font-semibold tracking-wider text-zinc-400 uppercase">
+    <div
+      v-if="complementaryProjects.length > 0"
+      class="space-y-4 border-t border-[#eef0f5]/[0.08] pt-6"
+    >
+      <h2 class="text-sm font-medium text-[#a3a9b8] tabular-nums">
         Réalisations complémentaires ({{ complementaryProjects.length }})
       </h2>
 
@@ -188,25 +200,25 @@ function resetFilters(): void {
           v-for="project in complementaryProjects"
           :key="project.id"
           type="button"
-          class="group flex flex-col justify-between rounded-lg border border-zinc-800/80 bg-zinc-950/40 p-4 text-left transition-colors hover:border-zinc-700 hover:bg-zinc-900/70 focus-visible:outline-2 focus-visible:outline-cyan-400"
+          class="unslop-ease group flex flex-col justify-between rounded-xl border border-[#eef0f5]/[0.06] bg-[#141822]/70 p-5 text-left transition-colors hover:border-[#eef0f5]/[0.14] hover:bg-[#141822] focus-visible:outline-2 focus-visible:outline-[#5b9bff]"
           @click="emit('openProject', project.slug)"
         >
           <div>
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-mono text-xs uppercase text-zinc-400">{{ project.category }}</span>
-              <span class="font-mono text-xs text-zinc-500">{{ project.year }}</span>
+            <div class="flex items-center justify-between gap-2 font-mono text-xs">
+              <span class="text-[#a3a9b8]">{{ CATEGORY_LABELS[project.category] }}</span>
+              <span class="tabular-nums text-[#767e92]">{{ project.year }}</span>
             </div>
-            <h3 class="mt-1.5 text-base font-semibold text-zinc-100 group-hover:text-cyan-300">
+            <h3 class="mt-2 text-base font-medium text-[#eef0f5]">
               {{ project.title }}
             </h3>
-            <p class="mt-1 text-sm text-zinc-400">{{ project.subtitle }}</p>
+            <p class="mt-1 text-sm text-[#767e92]">{{ project.subtitle }}</p>
           </div>
 
-          <div class="mt-3 flex flex-wrap gap-1.5">
+          <div class="mt-4 flex flex-wrap gap-1.5">
             <span
               v-for="tech in project.stack"
               :key="tech"
-              class="rounded border border-zinc-800 bg-zinc-900 px-2 py-0.5 font-mono text-[11px] text-zinc-400"
+              class="rounded-md border border-[#eef0f5]/[0.06] bg-[#0e1118] px-2 py-0.5 font-mono text-xs text-[#767e92]"
             >
               {{ tech }}
             </span>

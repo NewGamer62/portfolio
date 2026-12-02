@@ -121,7 +121,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="flex h-screen flex-col overflow-hidden bg-zinc-950 text-zinc-100">
+  <div class="flex h-screen flex-col overflow-hidden bg-[#090b10] text-[#eef0f5]">
     <TitleBar
       workspace-name="noa-gaillard.portfolio"
       :agent-panel-open="isAgentToggleActive"
@@ -141,7 +141,7 @@ onUnmounted(() => {
         />
       </div>
 
-      <div class="flex min-w-0 flex-1 flex-col overflow-hidden bg-zinc-900">
+      <div class="flex min-w-0 flex-1 flex-col overflow-hidden bg-[#0e1118]">
         <EditorTabs
           :tabs="openTabs"
           :active-tab-id="activeTabId"
@@ -150,7 +150,7 @@ onUnmounted(() => {
         />
 
         <div
-          class="flex h-7 shrink-0 items-center border-b border-zinc-800/70 bg-zinc-900/90 px-4 font-mono text-[11px] text-zinc-400"
+          class="flex h-7 shrink-0 items-center border-b border-[#eef0f5]/[0.06] bg-[#0e1118] px-4 font-mono text-xs text-[#767e92]"
         >
           <span>{{ activeTab.path }}</span>
         </div>
@@ -196,7 +196,7 @@ onUnmounted(() => {
         role="dialog"
         aria-modal="true"
         aria-label="Explorateur mobile"
-        class="fixed inset-0 z-40 flex bg-zinc-950/75 backdrop-blur-xs md:hidden"
+        class="fixed inset-0 z-40 flex bg-[#090b10]/80 backdrop-blur-xs md:hidden"
         @click.self="mobileSidebarOpen = false"
       >
         <div class="flex h-full shadow-2xl">
@@ -215,7 +215,7 @@ onUnmounted(() => {
         role="dialog"
         aria-modal="true"
         aria-label="Assistant IA mobile"
-        class="fixed inset-0 z-40 flex justify-end bg-zinc-950/75 backdrop-blur-xs xl:hidden"
+        class="fixed inset-0 z-40 flex justify-end bg-[#090b10]/80 backdrop-blur-xs xl:hidden"
         @click.self="mobileAgentOpen = false"
       >
         <div class="flex h-full shadow-2xl">

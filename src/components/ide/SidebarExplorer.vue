@@ -38,33 +38,16 @@ function iconFor(icon: IdeFileIcon) {
       return FileText
   }
 }
-
-function iconColorClass(icon: IdeFileIcon): string {
-  switch (icon) {
-    case 'markdown':
-      return 'text-cyan-400'
-    case 'typescript':
-      return 'text-sky-400'
-    case 'log':
-      return 'text-amber-400'
-    case 'json':
-      return 'text-emerald-400'
-    default:
-      return 'text-zinc-400'
-  }
-}
 </script>
 
 <template>
   <aside
     aria-label="Explorateur de fichiers"
-    class="flex h-full w-64 shrink-0 flex-col border-r border-zinc-800 bg-zinc-950 select-none"
+    class="flex h-full w-64 shrink-0 flex-col border-r border-[#eef0f5]/[0.08] bg-[#090b10] select-none"
   >
-    <div class="flex h-9 items-center justify-between border-b border-zinc-800/80 px-3">
-      <span class="font-mono text-[11px] font-semibold tracking-wider text-zinc-400 uppercase">
-        Explorateur
-      </span>
-      <span class="font-mono text-[10px] text-zinc-500">portfolio/</span>
+    <div class="flex h-9 items-center justify-between border-b border-[#eef0f5]/[0.06] px-3">
+      <span class="text-xs font-medium text-[#a3a9b8]">Explorateur</span>
+      <span class="font-mono text-xs text-[#767e92]">portfolio/</span>
     </div>
 
     <nav aria-label="Arborescence du portfolio" class="flex-1 overflow-y-auto px-2 py-2">
@@ -74,36 +57,50 @@ function iconColorClass(icon: IdeFileIcon): string {
             <button
               type="button"
               :aria-expanded="projectsExpanded"
-              class="flex w-full items-center gap-1.5 rounded px-2 py-1.5 text-left font-mono text-xs text-zinc-300 hover:bg-zinc-900 hover:text-zinc-100 focus-visible:outline-2 focus-visible:outline-cyan-400"
+              class="unslop-ease flex h-8 w-full items-center gap-2 rounded-md px-2 text-left font-mono text-[13px] text-[#a3a9b8] transition-colors hover:bg-[#141822] hover:text-[#eef0f5] focus-visible:outline-2 focus-visible:outline-[#5b9bff]"
               @click="emit('toggleProjectsFolder')"
             >
-              <ChevronDown v-if="projectsExpanded" class="h-3.5 w-3.5 shrink-0 text-zinc-500" />
-              <ChevronRight v-else class="h-3.5 w-3.5 shrink-0 text-zinc-500" />
-              <FolderOpen v-if="projectsExpanded" class="h-3.5 w-3.5 shrink-0 text-cyan-400" />
-              <Folder v-else class="h-3.5 w-3.5 shrink-0 text-cyan-400" />
+              <ChevronDown
+                v-if="projectsExpanded"
+                class="h-4 w-4 shrink-0 text-[#767e92]"
+                :stroke-width="1.5"
+              />
+              <ChevronRight v-else class="h-4 w-4 shrink-0 text-[#767e92]" :stroke-width="1.5" />
+              <FolderOpen
+                v-if="projectsExpanded"
+                class="h-4 w-4 shrink-0 text-[#767e92]"
+                :stroke-width="1.5"
+              />
+              <Folder v-else class="h-4 w-4 shrink-0 text-[#767e92]" :stroke-width="1.5" />
               <span class="truncate">{{ node.label }}</span>
             </button>
 
             <ul
               v-show="projectsExpanded"
-              class="mt-0.5 space-y-0.5 border-l border-zinc-800/80 pl-3 ml-3.5"
+              class="mt-0.5 ml-4 space-y-0.5 border-l border-[#eef0f5]/[0.08] pl-2.5"
             >
               <li v-for="child in node.children" :key="child.path">
                 <button
                   type="button"
                   :aria-current="activeTabId === child.id ? 'page' : undefined"
-                  class="flex w-full items-center gap-2 rounded px-2 py-1 text-left font-mono text-xs transition-colors focus-visible:outline-2 focus-visible:outline-cyan-400"
+                  class="unslop-ease relative flex h-8 w-full items-center gap-2 rounded-md px-2 text-left font-mono text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-[#5b9bff]"
                   :class="
                     activeTabId === child.id
-                      ? 'bg-zinc-800/90 text-cyan-300'
-                      : 'text-zinc-400 hover:bg-zinc-900 hover:text-zinc-200'
+                      ? 'bg-[#1c2130] text-[#eef0f5]'
+                      : 'text-[#767e92] hover:bg-[#141822] hover:text-[#a3a9b8]'
                   "
                   @click="emit('openFile', child.id)"
                 >
+                  <span
+                    v-if="activeTabId === child.id"
+                    class="absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-full bg-[#5b9bff]"
+                    aria-hidden="true"
+                  ></span>
                   <component
                     :is="iconFor(child.icon)"
-                    class="h-3.5 w-3.5 shrink-0"
-                    :class="iconColorClass(child.icon)"
+                    class="h-4 w-4 shrink-0"
+                    :class="activeTabId === child.id ? 'text-[#a3a9b8]' : 'text-[#767e92]'"
+                    :stroke-width="1.5"
                   />
                   <span class="truncate">{{ child.label }}</span>
                 </button>
@@ -115,18 +112,24 @@ function iconColorClass(icon: IdeFileIcon): string {
             v-else
             type="button"
             :aria-current="activeTabId === node.id ? 'page' : undefined"
-            class="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left font-mono text-xs transition-colors focus-visible:outline-2 focus-visible:outline-cyan-400"
+            class="unslop-ease relative flex h-8 w-full items-center gap-2 rounded-md px-2 text-left font-mono text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-[#5b9bff]"
             :class="
               activeTabId === node.id
-                ? 'bg-zinc-800/90 text-cyan-300'
-                : 'text-zinc-300 hover:bg-zinc-900 hover:text-zinc-100'
+                ? 'bg-[#1c2130] text-[#eef0f5]'
+                : 'text-[#a3a9b8] hover:bg-[#141822] hover:text-[#eef0f5]'
             "
             @click="emit('openFile', node.id)"
           >
+            <span
+              v-if="activeTabId === node.id"
+              class="absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-full bg-[#5b9bff]"
+              aria-hidden="true"
+            ></span>
             <component
               :is="iconFor(node.icon)"
-              class="h-3.5 w-3.5 shrink-0"
-              :class="iconColorClass(node.icon)"
+              class="h-4 w-4 shrink-0"
+              :class="activeTabId === node.id ? 'text-[#a3a9b8]' : 'text-[#767e92]'"
+              :stroke-width="1.5"
             />
             <span class="truncate">{{ node.label }}</span>
           </button>
