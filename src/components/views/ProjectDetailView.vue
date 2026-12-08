@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ArrowLeft, BookOpen, ExternalLink, Github, Lock } from 'lucide-vue-next'
+import LinkedText from '@/components/ide/LinkedText.vue'
 import type { ProjectCategory, ProjectItem } from '@/types/portfolio'
 
 interface Props {
@@ -11,6 +12,7 @@ defineProps<Props>()
 const emit = defineEmits<{
   backToProjects: []
   selectTech: [tech: string]
+  openProject: [slug: string]
 }>()
 
 const CATEGORY_LABELS: Record<ProjectCategory, string> = {
@@ -99,7 +101,11 @@ const CATEGORY_LABELS: Record<ProjectCategory, string> = {
     <section class="space-y-3">
       <h2 class="text-base font-medium text-[#eef0f5]">Présentation</h2>
       <p class="text-[15px] leading-relaxed text-[#a3a9b8]">
-        {{ project.summary }}
+        <LinkedText
+          :text="project.summary"
+          :exclude-slug="project.slug"
+          @open-project="emit('openProject', $event)"
+        />
       </p>
     </section>
 
@@ -108,7 +114,11 @@ const CATEGORY_LABELS: Record<ProjectCategory, string> = {
       <div
         class="rounded-xl border border-[#eef0f5]/[0.08] bg-[#141822] p-4 text-sm leading-relaxed text-[#a3a9b8]"
       >
-        {{ project.architecture }}
+        <LinkedText
+          :text="project.architecture"
+          :exclude-slug="project.slug"
+          @open-project="emit('openProject', $event)"
+        />
       </div>
     </section>
 
@@ -124,7 +134,11 @@ const CATEGORY_LABELS: Record<ProjectCategory, string> = {
             class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#5b9bff]"
             aria-hidden="true"
           ></span>
-          <span>{{ item }}</span>
+          <LinkedText
+            :text="item"
+            :exclude-slug="project.slug"
+            @open-project="emit('openProject', $event)"
+          />
         </li>
       </ul>
     </section>

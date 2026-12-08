@@ -60,7 +60,7 @@ export const projects: ProjectItem[] = [
     highlights: [
       'Bac à sable anti-traversal strict pour les lectures/écritures Obsidian et protection refusant de stopper les processus critiques Windows.',
       'Scanner anti-leak PII intégré (détection de chemins locaux, téléphones et secrets avant commit/push).',
-      '27/27 tests unitaires natifs node:test passants en ~1,4s et note 100/100 (Grade A+) sous Repo-Doctor.',
+      '27/27 tests unitaires natifs node:test passants en ~1,4s et validé à 100/100 par mon auditeur Git maison Repo-Doctor.',
     ],
     repoUrl: 'https://github.com/NewGamer62/noa-cockpit-mcp',
   },

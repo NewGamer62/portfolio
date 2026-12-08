@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ArrowRight, Download } from 'lucide-vue-next'
 import { computed } from 'vue'
+import LinkedText from '@/components/ide/LinkedText.vue'
 import { profile } from '@/data/profile'
 import { projects } from '@/data/projects'
 import type { IdeFileId } from '@/types/ide'
@@ -93,11 +94,21 @@ const CATEGORY_LABELS: Record<ProjectCategory, string> = {
       </div>
       <div class="rounded-xl border border-[#eef0f5]/[0.08] bg-[#141822] p-4">
         <div class="font-mono text-2xl font-medium tabular-nums text-[#eef0f5]">203</div>
-        <div class="mt-1.5 text-xs text-[#767e92]">Tests pytest sur NaturSQL</div>
+        <div class="mt-1.5 text-xs text-[#767e92]">
+          <LinkedText
+            text="Tests pytest sur NaturSQL"
+            @open-project="(slug) => emit('openFile', `project:${slug}`)"
+          />
+        </div>
       </div>
       <div class="rounded-xl border border-[#eef0f5]/[0.08] bg-[#141822] p-4">
-        <div class="font-mono text-2xl font-medium tabular-nums text-[#5b9bff]">100/100</div>
-        <div class="mt-1.5 text-xs text-[#767e92]">Score Repo-Doctor MCP</div>
+        <div class="font-mono text-2xl font-medium tabular-nums text-[#5b9bff]">&gt; 90%</div>
+        <div class="mt-1.5 text-xs text-[#767e92]">
+          <LinkedText
+            text="Couverture Vitest sur FootNow"
+            @open-project="(slug) => emit('openFile', `project:${slug}`)"
+          />
+        </div>
       </div>
     </section>
 

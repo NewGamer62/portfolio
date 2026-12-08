@@ -1,6 +1,11 @@
 <script setup lang="ts">
+import LinkedText from '@/components/ide/LinkedText.vue'
 import { timelineEntries } from '@/data/timeline'
 import type { TimelineEntry } from '@/types/portfolio'
+
+const emit = defineEmits<{
+  openProject: [slug: string]
+}>()
 
 function typeLabel(type: TimelineEntry['type']): string {
   switch (type) {
@@ -48,10 +53,13 @@ function typeLabel(type: TimelineEntry['type']): string {
         </div>
 
         <h2 class="mt-2.5 text-lg font-medium text-[#eef0f5]">{{ entry.title }}</h2>
-        <p class="text-sm text-[#a3a9b8]">{{ entry.organization }} · {{ entry.location }}</p>
+        <p class="text-sm text-[#a3a9b8]">
+          <LinkedText :text="entry.organization" @open-project="emit('openProject', $event)" />
+          · {{ entry.location }}
+        </p>
 
         <p class="mt-3 text-sm leading-relaxed text-[#a3a9b8]">
-          {{ entry.summary }}
+          <LinkedText :text="entry.summary" @open-project="emit('openProject', $event)" />
         </p>
 
         <ul class="mt-3 space-y-1.5">
@@ -64,7 +72,7 @@ function typeLabel(type: TimelineEntry['type']): string {
               class="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#767e92]"
               aria-hidden="true"
             ></span>
-            <span>{{ highlight }}</span>
+            <LinkedText :text="highlight" @open-project="emit('openProject', $event)" />
           </li>
         </ul>
 

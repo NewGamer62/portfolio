@@ -170,11 +170,15 @@ onUnmounted(() => {
             :project="activeProject"
             @back-to-projects="handleOpenFile('projects')"
             @select-tech="openProjectsWithFilter"
+            @open-project="(slug) => handleOpenFile(`project:${slug}`)"
           />
 
           <StackView v-else-if="activeTabId === 'stack'" @select-tech="openProjectsWithFilter" />
 
-          <TimelineView v-else-if="activeTabId === 'timeline'" />
+          <TimelineView
+            v-else-if="activeTabId === 'timeline'"
+            @open-project="(slug) => handleOpenFile(`project:${slug}`)"
+          />
 
           <ContactView v-else-if="activeTabId === 'contact'" />
         </main>
