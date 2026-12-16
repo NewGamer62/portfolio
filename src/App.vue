@@ -15,6 +15,7 @@ import TimelineView from '@/components/views/TimelineView.vue'
 import { useAgentPanel } from '@/composables/useAgentPanel'
 import { useCommandPalette } from '@/composables/useCommandPalette'
 import { useIdeWorkspace } from '@/composables/useIdeWorkspace'
+import { useTheme } from '@/composables/useTheme'
 import { projects } from '@/data/projects'
 import type { CommandItem, IdeFileId } from '@/types/ide'
 
@@ -48,6 +49,8 @@ const {
   ask: askAgent,
   clear: clearAgent,
 } = useAgentPanel()
+
+const { theme, toggleTheme } = useTheme()
 
 const agentPanelOpen = ref(true)
 const mobileSidebarOpen = ref(false)
@@ -83,7 +86,9 @@ function handleToggleAgent(): void {
 }
 
 function handleCommandSelect(item: CommandItem): void {
-  if (item.targetFileId) {
+  if (item.actionId === 'toggle-theme') {
+    toggleTheme()
+  } else if (item.targetFileId) {
     handleOpenFile(item.targetFileId)
   } else if (item.externalUrl) {
     window.open(item.externalUrl, '_blank', 'noopener,noreferrer')
@@ -121,13 +126,15 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="flex h-screen flex-col overflow-hidden bg-[#090b10] text-[#eef0f5]">
+  <div class="flex h-screen flex-col overflow-hidden bg-chrome text-ink">
     <TitleBar
       workspace-name="noa-gaillard.portfolio"
       :agent-panel-open="isAgentToggleActive"
+      :theme="theme"
       @open-command-palette="openPalette"
       @toggle-agent-panel="handleToggleAgent"
       @toggle-mobile-sidebar="mobileSidebarOpen = !mobileSidebarOpen"
+      @toggle-theme="toggleTheme"
     />
 
     <div class="relative flex min-h-0 flex-1 overflow-hidden">
@@ -141,7 +148,7 @@ onUnmounted(() => {
         />
       </div>
 
-      <div class="flex min-w-0 flex-1 flex-col overflow-hidden bg-[#0e1118]">
+      <div class="flex min-w-0 flex-1 flex-col overflow-hidden bg-canvas">
         <EditorTabs
           :tabs="openTabs"
           :active-tab-id="activeTabId"
@@ -150,7 +157,7 @@ onUnmounted(() => {
         />
 
         <div
-          class="flex h-7 shrink-0 items-center border-b border-[#eef0f5]/[0.06] bg-[#0e1118] px-4 font-mono text-xs text-[#767e92]"
+          class="flex h-7 shrink-0 items-center border-b border-subtle bg-canvas px-4 font-mono text-xs text-ink-muted"
         >
           <span>{{ activeTab.path }}</span>
         </div>
@@ -200,7 +207,7 @@ onUnmounted(() => {
         role="dialog"
         aria-modal="true"
         aria-label="Explorateur mobile"
-        class="fixed inset-0 z-40 flex bg-[#090b10]/80 backdrop-blur-xs md:hidden"
+        class="fixed inset-0 z-40 flex bg-backdrop backdrop-blur-xs md:hidden"
         @click.self="mobileSidebarOpen = false"
       >
         <div class="flex h-full shadow-2xl">
@@ -219,7 +226,7 @@ onUnmounted(() => {
         role="dialog"
         aria-modal="true"
         aria-label="Assistant IA mobile"
-        class="fixed inset-0 z-40 flex justify-end bg-[#090b10]/80 backdrop-blur-xs xl:hidden"
+        class="fixed inset-0 z-40 flex justify-end bg-backdrop backdrop-blur-xs xl:hidden"
         @click.self="mobileAgentOpen = false"
       >
         <div class="flex h-full shadow-2xl">

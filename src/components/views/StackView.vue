@@ -42,23 +42,23 @@ function matchingProjectCount(name: string): number {
 function levelTextClass(level: 'Quotidien' | 'Avancé' | 'Intermédiaire'): string {
   switch (level) {
     case 'Quotidien':
-      return 'text-[#eef0f5]'
+      return 'text-ink'
     case 'Avancé':
-      return 'text-[#a3a9b8]'
+      return 'text-ink-secondary'
     default:
-      return 'text-[#767e92]'
+      return 'text-ink-muted'
   }
 }
 </script>
 
 <template>
   <section class="mx-auto max-w-5xl space-y-8 px-6 py-8">
-    <header class="space-y-2 border-b border-[#eef0f5]/[0.08] pb-6">
-      <p class="font-mono text-xs text-[#767e92]">stack.config.ts</p>
-      <h1 class="text-3xl font-medium tracking-[-0.02em] text-[#eef0f5]">
+    <header class="space-y-2 border-b border-hairline pb-6">
+      <p class="font-mono text-xs text-ink-muted">stack.config.ts</p>
+      <h1 class="text-3xl font-medium tracking-[-0.02em] text-ink">
         Stack Technique &amp; Compétences
       </h1>
-      <p class="text-sm text-[#a3a9b8]">
+      <p class="text-sm text-ink-secondary">
         Technologies et outils utilisés sur mes SAE de BUT 3, mon stage de BUT 2 et mes projets
         open-source.
       </p>
@@ -68,11 +68,11 @@ function levelTextClass(level: 'Quotidien' | 'Avancé' | 'Intermédiaire'): stri
       <section
         v-for="category in stackCategories"
         :key="category.id"
-        class="rounded-xl border border-[#eef0f5]/[0.08] bg-[#141822] p-5"
+        class="surface-card rounded-xl border border-hairline bg-card p-5"
       >
         <div class="mb-4 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-          <h2 class="text-base font-medium text-[#eef0f5]">{{ category.title }}</h2>
-          <p class="text-xs text-[#767e92]">{{ category.description }}</p>
+          <h2 class="text-base font-medium text-ink">{{ category.title }}</h2>
+          <p class="text-xs text-ink-muted">{{ category.description }}</p>
         </div>
 
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -80,24 +80,24 @@ function levelTextClass(level: 'Quotidien' | 'Avancé' | 'Intermédiaire'): stri
             <button
               v-if="matchingProjectCount(item.name) > 0"
               type="button"
-              class="unslop-ease group flex flex-col justify-between rounded-lg border border-[#eef0f5]/[0.06] bg-[#0e1118] p-4 text-left transition-colors hover:border-[#eef0f5]/[0.16] hover:bg-[#1c2130] focus-visible:outline-2 focus-visible:outline-[#5b9bff]"
+              class="unslop-ease group flex flex-col justify-between rounded-lg border border-subtle bg-canvas p-4 text-left transition-colors hover:border-strong hover:bg-raised focus-visible:outline-2 focus-visible:outline-accent"
               @click="emit('selectTech', queryFor(item.name))"
             >
               <div>
                 <div class="flex items-center justify-between gap-2">
-                  <span class="font-mono text-[13px] font-medium text-[#eef0f5]">
+                  <span class="font-mono text-[13px] font-medium text-ink">
                     {{ item.name }}
                   </span>
                   <span class="shrink-0 font-mono text-[11px]" :class="levelTextClass(item.level)">
                     {{ item.level }}
                   </span>
                 </div>
-                <p class="mt-2 text-xs leading-relaxed text-[#767e92]">
+                <p class="mt-2 text-xs leading-relaxed text-ink-muted">
                   {{ item.usage }}
                 </p>
               </div>
               <span
-                class="unslop-ease mt-3 inline-flex items-center gap-1 font-mono text-xs text-[#5b9bff]"
+                class="unslop-ease mt-3 inline-flex items-center gap-1 font-mono text-xs text-accent"
               >
                 <span class="tabular-nums">
                   {{
@@ -112,18 +112,18 @@ function levelTextClass(level: 'Quotidien' | 'Avancé' | 'Intermédiaire'): stri
 
             <div
               v-else
-              class="flex flex-col justify-between rounded-lg border border-[#eef0f5]/[0.06] bg-[#0e1118]/70 p-4"
+              class="flex flex-col justify-between rounded-lg border border-subtle bg-canvas/70 p-4"
             >
               <div>
                 <div class="flex items-center justify-between gap-2">
-                  <span class="font-mono text-[13px] font-medium text-[#a3a9b8]">
+                  <span class="font-mono text-[13px] font-medium text-ink-secondary">
                     {{ item.name }}
                   </span>
                   <span class="shrink-0 font-mono text-[11px]" :class="levelTextClass(item.level)">
                     {{ item.level }}
                   </span>
                 </div>
-                <p class="mt-2 text-xs leading-relaxed text-[#767e92]">
+                <p class="mt-2 text-xs leading-relaxed text-ink-muted">
                   {{ item.usage }}
                 </p>
               </div>

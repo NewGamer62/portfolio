@@ -41,21 +41,19 @@ function submitPrompt(): void {
 <template>
   <aside
     aria-label="Panneau AI Assistant"
-    class="flex h-full w-80 shrink-0 flex-col border-l border-[#eef0f5]/[0.08] bg-[#090b10]"
+    class="flex h-full w-80 shrink-0 flex-col border-l border-hairline bg-chrome"
   >
-    <div
-      class="flex h-9 shrink-0 items-center justify-between border-b border-[#eef0f5]/[0.06] px-3"
-    >
+    <div class="flex h-9 shrink-0 items-center justify-between border-b border-subtle px-3">
       <div class="flex items-center gap-2">
-        <MessageSquare class="h-4 w-4 text-[#767e92]" :stroke-width="1.5" />
-        <span class="text-xs font-medium text-[#eef0f5]">Assistant local</span>
+        <MessageSquare class="h-4 w-4 text-ink-muted" :stroke-width="1.5" />
+        <span class="text-xs font-medium text-ink">Assistant local</span>
       </div>
 
       <div class="flex items-center gap-1">
         <button
           type="button"
           aria-label="Réinitialiser la conversation"
-          class="unslop-ease rounded-md p-1 text-[#767e92] transition-colors hover:bg-[#1c2130] hover:text-[#eef0f5] focus-visible:outline-2 focus-visible:outline-[#5b9bff]"
+          class="unslop-ease rounded-md p-1 text-ink-muted transition-colors hover:bg-raised hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
           @click="emit('clear')"
         >
           <RotateCcw class="h-4 w-4" :stroke-width="1.5" />
@@ -63,7 +61,7 @@ function submitPrompt(): void {
         <button
           type="button"
           aria-label="Fermer le panneau AI Assistant"
-          class="unslop-ease rounded-md p-1 text-[#767e92] transition-colors hover:bg-[#1c2130] hover:text-[#eef0f5] focus-visible:outline-2 focus-visible:outline-[#5b9bff]"
+          class="unslop-ease rounded-md p-1 text-ink-muted transition-colors hover:bg-raised hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
           @click="emit('close')"
         >
           <X class="h-4 w-4" :stroke-width="1.5" />
@@ -71,14 +69,14 @@ function submitPrompt(): void {
       </div>
     </div>
 
-    <div class="border-b border-[#eef0f5]/[0.06] p-3">
-      <p class="mb-2 text-xs text-[#767e92]">Questions rapides</p>
+    <div class="border-b border-subtle p-3">
+      <p class="mb-2 text-xs text-ink-muted">Questions rapides</p>
       <div class="flex flex-wrap gap-1.5">
         <button
           v-for="preset in presets"
           :key="preset.id"
           type="button"
-          class="unslop-ease rounded-md border border-[#eef0f5]/[0.08] bg-[#141822] px-2.5 py-1 text-xs text-[#a3a9b8] transition-colors hover:border-[#eef0f5]/[0.16] hover:bg-[#1c2130] hover:text-[#eef0f5] focus-visible:outline-2 focus-visible:outline-[#5b9bff]"
+          class="unslop-ease rounded-md border border-hairline bg-card px-2.5 py-1 text-xs text-ink-secondary transition-colors hover:border-strong hover:bg-raised hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
           @click="emit('ask', preset.prompt)"
         >
           {{ preset.label }}
@@ -90,22 +88,22 @@ function submitPrompt(): void {
       <div
         v-for="msg in messages"
         :key="msg.id"
-        class="rounded-xl border p-3.5 text-[13px] leading-relaxed"
+        class="surface-card rounded-xl border p-3.5 text-[13px] leading-relaxed"
         :class="
           msg.role === 'user'
-            ? 'ml-6 border-[#eef0f5]/[0.12] bg-[#1c2130] text-[#eef0f5]'
-            : 'border-[#eef0f5]/[0.08] bg-[#141822] text-[#a3a9b8]'
+            ? 'ml-6 border-strong bg-raised text-ink'
+            : 'border-hairline bg-card text-ink-secondary'
         "
       >
         <p>{{ msg.content }}</p>
 
         <ul
           v-if="msg.highlights && msg.highlights.length > 0"
-          class="mt-2.5 space-y-1.5 text-xs text-[#a3a9b8]"
+          class="mt-2.5 space-y-1.5 text-xs text-ink-secondary"
         >
           <li v-for="item in msg.highlights" :key="item" class="flex items-start gap-2">
             <span
-              class="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#767e92]"
+              class="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-ink-muted"
               aria-hidden="true"
             ></span>
             <span>{{ item }}</span>
@@ -117,7 +115,7 @@ function submitPrompt(): void {
             <button
               v-if="action.fileId"
               type="button"
-              class="unslop-ease inline-flex items-center gap-1 rounded-md border border-[#eef0f5]/[0.10] bg-[#1c2130] px-2.5 py-1 font-mono text-xs text-[#eef0f5] transition-colors hover:border-[#5b9bff]/50 hover:text-[#5b9bff]"
+              class="unslop-ease inline-flex items-center gap-1 rounded-md border border-hairline bg-raised px-2.5 py-1 font-mono text-xs text-ink transition-colors hover:border-accent/50 hover:text-accent"
               @click="emit('openFile', action.fileId)"
             >
               <span>{{ action.label }}</span>
@@ -127,7 +125,7 @@ function submitPrompt(): void {
               :href="action.externalUrl"
               target="_blank"
               rel="noopener noreferrer"
-              class="unslop-ease inline-flex items-center gap-1 rounded-md border border-[#eef0f5]/[0.10] bg-[#1c2130] px-2.5 py-1 font-mono text-xs text-[#a3a9b8] transition-colors hover:border-[#eef0f5]/[0.20] hover:text-[#eef0f5]"
+              class="unslop-ease inline-flex items-center gap-1 rounded-md border border-hairline bg-raised px-2.5 py-1 font-mono text-xs text-ink-secondary transition-colors hover:border-border-hover hover:text-ink"
             >
               <span>{{ action.label }}</span>
               <ArrowUpRight class="h-3.5 w-3.5" :stroke-width="1.5" />
@@ -137,21 +135,21 @@ function submitPrompt(): void {
       </div>
     </div>
 
-    <form class="border-t border-[#eef0f5]/[0.08] p-3" @submit.prevent="submitPrompt">
+    <form class="border-t border-hairline p-3" @submit.prevent="submitPrompt">
       <div
-        class="flex items-center gap-2 rounded-lg border border-[#eef0f5]/[0.08] bg-[#141822] px-2.5 py-1.5 focus-within:border-[#5b9bff]/60"
+        class="flex items-center gap-2 rounded-lg border border-hairline bg-card px-2.5 py-1.5 focus-within:border-accent/60"
       >
         <input
           v-model="promptInput"
           type="text"
           placeholder="Poser une question"
           aria-label="Poser une question à l'assistant local"
-          class="w-full bg-transparent text-xs text-[#eef0f5] placeholder-[#767e92] focus:outline-none"
+          class="w-full bg-transparent text-xs text-ink placeholder-ink-muted focus:outline-none"
         />
         <button
           type="submit"
           aria-label="Envoyer la question"
-          class="btn-primary-highlight unslop-ease inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#eef0f5] text-[#090b10] transition-colors hover:bg-white disabled:opacity-40"
+          class="btn-primary-highlight unslop-ease inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-btn-primary text-btn-primary-ink transition-colors hover:bg-btn-primary-hover disabled:opacity-40"
           :disabled="!promptInput.trim()"
         >
           <Send class="h-3.5 w-3.5" :stroke-width="1.5" />

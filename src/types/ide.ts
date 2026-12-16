@@ -26,6 +26,7 @@ export interface CommandItem {
   keywords: string[]
   targetFileId?: IdeFileId
   externalUrl?: string
+  actionId?: 'toggle-theme'
 }
 
 export interface AgentPromptPreset {

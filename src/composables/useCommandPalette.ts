@@ -59,6 +59,14 @@ export function buildCommandItems(): CommandItem[] {
 
   const actionCommands: CommandItem[] = [
     {
+      id: 'action:toggle-theme',
+      label: 'Basculer le thème (Clair / Sombre)',
+      description: 'Alterner entre le thème sombre par défaut et le mode clair',
+      category: 'Action',
+      keywords: ['theme', 'clair', 'sombre', 'light', 'dark', 'mode', 'apparence'],
+      actionId: 'toggle-theme',
+    },
+    {
       id: 'action:cv',
       label: 'Télécharger le CV (PDF)',
       description: 'Ouvrir cv_fr.pdf généré par CV-as-Code',
