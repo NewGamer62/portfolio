@@ -1,0 +1,133 @@
+import type { CorridorBounds, GymStation } from '@/acid-fit/types/gym'
+
+export const GYM_EYE_HEIGHT = 1.68
+
+export const GYM_CORRIDOR_BOUNDS: CorridorBounds = {
+  minX: -2.4,
+  maxX: 2.4,
+  minZ: -13.5,
+  maxZ: 11.5,
+}
+
+export const gymStations: GymStation[] = [
+  {
+    id: 'welcome',
+    order: 0,
+    shortLabel: 'Accueil',
+    machineName: 'Accueil Acid-Fit',
+    skillTitle: 'Présentation & Repères',
+    parallelHeadline: 'Échauffement et prise de repères avant la séance',
+    parallelBody:
+      "Bienvenue chez Acid-Fit. Ici, chaque machine présente un pôle technique avec son parallèle musculation. Avance dans l'allée au clavier ou clique sur les repères orange au sol pour te déplacer.",
+    guidePrompt: "Salut, moi c'est Noa. Par quelle zone tu veux commencer ?",
+    projectSlugs: [],
+    machinePosition: { x: 0.9, y: 0, z: 6.9 },
+    standPosition: { x: 0, y: GYM_EYE_HEIGHT, z: 10.2 },
+    lookAt: { x: 0.35, y: 1.55, z: 6.9 },
+  },
+  {
+    id: 'backend',
+    order: 1,
+    shortLabel: 'Backend',
+    machineName: 'Cage à Squat',
+    skillTitle: 'Backend & Langages',
+    parallelHeadline: 'Encaisser la charge sans plier',
+    parallelBody:
+      "Le squat, c'est la fondation qui supporte toute la séance. Côté code, c'est pareil : des APIs typées, des CLIs rapides et des architectures propres qui tiennent la charge sans s'effondrer.",
+    guidePrompt: 'On passe à la cage à squat pour les fondations backend et outils CLI.',
+    stackCategoryId: 'backend',
+    projectSlugs: ['repo-doctor', 'noa-cockpit-mcp'],
+    machinePosition: { x: -4.6, y: 0, z: 3.5 },
+    standPosition: { x: -1.4, y: GYM_EYE_HEIGHT, z: 3.5 },
+    lookAt: { x: -4.6, y: 1.4, z: 3.5 },
+  },
+  {
+    id: 'databases',
+    order: 2,
+    shortLabel: 'Données',
+    machineName: 'Presse à Cuisses',
+    skillTitle: 'Persistance & Données',
+    parallelHeadline: 'Stabilité et intégrité ACID sous pression',
+    parallelBody:
+      'La presse verrouille la trajectoire pour pousser lourd en sécurité. En base de données, les principes ACID et le choix du bon moteur (SQL, document, cache, graphe) garantissent zéro donnée corrompue.',
+    guidePrompt:
+      "Direction la presse à cuisses : c'est ici que le nom Acid-Fit prend tout son sens.",
+    stackCategoryId: 'databases',
+    projectSlugs: ['pixelhub', 'footnow'],
+    machinePosition: { x: 4.6, y: 0, z: 0.5 },
+    standPosition: { x: 1.4, y: GYM_EYE_HEIGHT, z: 0.5 },
+    lookAt: { x: 4.6, y: 1.25, z: 0.5 },
+  },
+  {
+    id: 'frontend',
+    order: 3,
+    shortLabel: 'Frontend',
+    machineName: 'Poulie Vis-à-Vis',
+    skillTitle: 'Frontend & Mobile',
+    parallelHeadline: 'Précision du geste, contrôle et finition visible',
+    parallelBody:
+      'Aux câbles, tout se joue sur la tension constante et la propreté du mouvement. Sur le front et le mobile, même exigence : interfaces fluides, responsives et lisibles sans superflu.',
+    guidePrompt: 'Cap sur la poulie vis-à-vis pour la partie interfaces web et mobile.',
+    stackCategoryId: 'frontend',
+    projectSlugs: ['heat-trainer', 'project206-saas'],
+    machinePosition: { x: -4.6, y: 0, z: -3.0 },
+    standPosition: { x: -1.4, y: GYM_EYE_HEIGHT, z: -3.0 },
+    lookAt: { x: -4.6, y: 1.45, z: -3.0 },
+  },
+  {
+    id: 'ai',
+    order: 4,
+    shortLabel: 'IA & Data',
+    machineName: 'Station Banc & Focus',
+    skillTitle: 'IA & Traitement de Données',
+    parallelHeadline: 'Puissance ciblée et maîtrise technique',
+    parallelBody:
+      'Un développé couché efficace demande de la technique avant la force brute. En IA, je privilégie des pipelines maîtrisés : LLMs locaux souverains, garde-fous stricts et serveurs MCP.',
+    guidePrompt: 'On enchaîne au banc pour les projets IA locale, MCP et vision scientifique.',
+    stackCategoryId: 'ai',
+    projectSlugs: ['natursql', 'astrophoto'],
+    machinePosition: { x: 4.6, y: 0, z: -6.0 },
+    standPosition: { x: 1.4, y: GYM_EYE_HEIGHT, z: -6.0 },
+    lookAt: { x: 4.6, y: 1.25, z: -6.0 },
+  },
+  {
+    id: 'devops',
+    order: 5,
+    shortLabel: 'DevOps',
+    machineName: 'Zone Cardio',
+    skillTitle: 'DevOps, Qualité & Tooling',
+    parallelHeadline: 'Endurance, cadence régulière et zéro casse sur la durée',
+    parallelBody:
+      'Le cardio forge la régularité sur le long terme. Conteneurs Docker reproductibles, tests automatisés et pipelines CI/CD assurent un rythme de livraison fiable à chaque commit.',
+    guidePrompt: 'Petit passage en zone cardio pour Docker, les tests et la CI/CD.',
+    stackCategoryId: 'devops',
+    projectSlugs: ['repo-doctor', 'footnow'],
+    machinePosition: { x: -4.6, y: 0, z: -9.5 },
+    standPosition: { x: -1.4, y: GYM_EYE_HEIGHT, z: -9.5 },
+    lookAt: { x: -4.6, y: 1.3, z: -9.5 },
+  },
+  {
+    id: 'pr-wall',
+    order: 6,
+    shortLabel: 'PR & CV',
+    machineName: 'Mur des PR & Sortie',
+    skillTitle: 'Projets, Parcours & Contact',
+    parallelHeadline: 'Tableau des records personnels et prise de contact',
+    parallelBody:
+      'Fin de séance devant le mur des PR : retrouve toutes mes études de cas, mon parcours BUT 3 / Stage 2027 et mon CV PDF téléchargeable en un clic.',
+    guidePrompt: 'Dernier arrêt devant le mur des PR : projets complets, parcours et CV.',
+    projectSlugs: [
+      'natursql',
+      'pixelhub',
+      'noa-cockpit-mcp',
+      'repo-doctor',
+      'project206-saas',
+      'footnow',
+      'heat-trainer',
+      'astrophoto',
+    ],
+    machinePosition: { x: 0, y: 0, z: -15.8 },
+    standPosition: { x: 0, y: GYM_EYE_HEIGHT, z: -12.0 },
+    lookAt: { x: 0, y: 1.85, z: -16.8 },
+  },
+]

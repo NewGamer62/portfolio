@@ -1,0 +1,283 @@
+import { computed, ref } from 'vue'
+import { GYM_CORRIDOR_BOUNDS, GYM_EYE_HEIGHT, gymStations } from '@/acid-fit/data/gymStations'
+import type {
+  CameraState,
+  CorridorBounds,
+  GymStation,
+  GymStationId,
+  NavigationMode,
+  Vec3,
+} from '@/acid-fit/types/gym'
+
+export interface MovementKeys {
+  forward: boolean
+  backward: boolean
+  left: boolean
+  right: boolean
+  turnLeft: boolean
+  turnRight: boolean
+}
+
+interface DashTransition {
+  startX: number
+  startZ: number
+  startYaw: number
+  startPitch: number
+  targetX: number
+  targetZ: number
+  targetYaw: number
+  targetPitch: number
+  elapsed: number
+  duration: number
+  targetStationId: GymStationId
+}
+
+const WALK_SPEED = 4.6
+const KEY_TURN_SPEED = 1.65
+const MAX_PITCH = 0.42
+const PROXIMITY_RADIUS = 2.65
+const DASH_DURATION = 0.65
+
+export function clampToCorridor(
+  x: number,
+  z: number,
+  bounds: CorridorBounds = GYM_CORRIDOR_BOUNDS,
+): { x: number; z: number } {
+  return {
+    x: Math.min(bounds.maxX, Math.max(bounds.minX, x)),
+    z: Math.min(bounds.maxZ, Math.max(bounds.minZ, z)),
+  }
+}
+
+export function computeLookAngles(from: Vec3, target: Vec3): { yaw: number; pitch: number } {
+  const dx = target.x - from.x
+  const dy = target.y - from.y
+  const dz = target.z - from.z
+  const horizontalDist = Math.hypot(dx, dz) || 0.0001
+  // Three.js default camera looks down -Z, yaw = 0 faces -Z
+  const yaw = Math.atan2(-dx, -dz)
+  const pitch = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, Math.atan2(dy, horizontalDist)))
+  return { yaw, pitch }
+}
+
+function shortestAngleDelta(from: number, to: number): number {
+  let diff = (to - from) % (Math.PI * 2)
+  if (diff > Math.PI) diff -= Math.PI * 2
+  if (diff < -Math.PI) diff += Math.PI * 2
+  return diff
+}
+
+function easeOutCubic(t: number): number {
+  return 1 - (1 - t) ** 3
+}
+
+export function findNearestStation(
+  x: number,
+  z: number,
+  stations: GymStation[] = gymStations,
+  maxDistance: number = PROXIMITY_RADIUS,
+): GymStation | null {
+  let closest: GymStation | null = null
+  let bestDist = maxDistance
+
+  for (const station of stations) {
+    const dist = Math.hypot(station.standPosition.x - x, station.standPosition.z - z)
+    if (dist <= bestDist) {
+      bestDist = dist
+      closest = station
+    }
+  }
+
+  return closest
+}
+
+export function mapKeyToAction(key: string): keyof MovementKeys | null {
+  const normalized = key.toLowerCase()
+  if (normalized === 'z' || normalized === 'w' || normalized === 'arrowup') return 'forward'
+  if (normalized === 's' || normalized === 'arrowdown') return 'backward'
+  if (normalized === 'q' || normalized === 'a') return 'left'
+  if (normalized === 'd') return 'right'
+  if (normalized === 'arrowleft') return 'turnLeft'
+  if (normalized === 'arrowright') return 'turnRight'
+  return null
+}
+
+export function useGymController(initialMode: NavigationMode = 'desktop') {
+  const initialStation = gymStations[0]!
+  const initialAngles = computeLookAngles(initialStation.standPosition, initialStation.lookAt)
+
+  const camera = ref<CameraState>({
+    x: initialStation.standPosition.x,
+    y: GYM_EYE_HEIGHT,
+    z: initialStation.standPosition.z,
+    yaw: initialAngles.yaw,
+    pitch: initialAngles.pitch,
+  })
+
+  const activeStationId = ref<GymStationId>(initialStation.id)
+  const hasMoved = ref(false)
+  const navigationMode = ref<NavigationMode>(initialMode)
+  const isDashing = ref(false)
+  const hudVisible = ref(true)
+
+  const keys: MovementKeys = {
+    forward: false,
+    backward: false,
+    left: false,
+    right: false,
+    turnLeft: false,
+    turnRight: false,
+  }
+
+  let activeDash: DashTransition | null = null
+
+  const activeStation = computed<GymStation>(() => {
+    return gymStations.find((s) => s.id === activeStationId.value) ?? initialStation
+  })
+
+  function markMoved(): void {
+    if (!hasMoved.value) {
+      hasMoved.value = true
+    }
+  }
+
+  function setKeyState(key: string, pressed: boolean): boolean {
+    const action = mapKeyToAction(key)
+    if (!action) return false
+    keys[action] = pressed
+    if (pressed) {
+      activeDash = null
+      isDashing.value = false
+      markMoved()
+    }
+    return true
+  }
+
+  function resetKeys(): void {
+    keys.forward = false
+    keys.backward = false
+    keys.left = false
+    keys.right = false
+    keys.turnLeft = false
+    keys.turnRight = false
+  }
+
+  function rotateBy(deltaYaw: number, deltaPitch: number): void {
+    if (activeDash) {
+      activeDash = null
+      isDashing.value = false
+    }
+    camera.value.yaw += deltaYaw
+    camera.value.pitch = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, camera.value.pitch + deltaPitch))
+    if (Math.abs(deltaYaw) > 0.002 || Math.abs(deltaPitch) > 0.002) {
+      markMoved()
+    }
+  }
+
+  function dashToStation(stationId: GymStationId): void {
+    const target = gymStations.find((s) => s.id === stationId)
+    if (!target) return
+
+    const clamped = clampToCorridor(target.standPosition.x, target.standPosition.z)
+    const targetAngles = computeLookAngles(
+      { x: clamped.x, y: GYM_EYE_HEIGHT, z: clamped.z },
+      target.lookAt,
+    )
+
+    activeDash = {
+      startX: camera.value.x,
+      startZ: camera.value.z,
+      startYaw: camera.value.yaw,
+      startPitch: camera.value.pitch,
+      targetX: clamped.x,
+      targetZ: clamped.z,
+      targetYaw: targetAngles.yaw,
+      targetPitch: targetAngles.pitch,
+      elapsed: 0,
+      duration: DASH_DURATION,
+      targetStationId: target.id,
+    }
+    isDashing.value = true
+    activeStationId.value = target.id
+    hudVisible.value = true
+    markMoved()
+  }
+
+  function step(deltaSeconds: number): void {
+    const dt = Math.min(Math.max(deltaSeconds, 0), 0.1)
+
+    if (activeDash) {
+      activeDash.elapsed += dt
+      const progress = Math.min(activeDash.elapsed / activeDash.duration, 1)
+      const eased = easeOutCubic(progress)
+
+      camera.value.x = activeDash.startX + (activeDash.targetX - activeDash.startX) * eased
+      camera.value.z = activeDash.startZ + (activeDash.targetZ - activeDash.startZ) * eased
+      camera.value.yaw =
+        activeDash.startYaw + shortestAngleDelta(activeDash.startYaw, activeDash.targetYaw) * eased
+      camera.value.pitch =
+        activeDash.startPitch + (activeDash.targetPitch - activeDash.startPitch) * eased
+
+      if (progress >= 1) {
+        activeStationId.value = activeDash.targetStationId
+        activeDash = null
+        isDashing.value = false
+      }
+      return
+    }
+
+    if (keys.turnLeft) {
+      camera.value.yaw += KEY_TURN_SPEED * dt
+    }
+    if (keys.turnRight) {
+      camera.value.yaw -= KEY_TURN_SPEED * dt
+    }
+
+    const forwardInput = (keys.forward ? 1 : 0) - (keys.backward ? 1 : 0)
+    const strafeInput = (keys.right ? 1 : 0) - (keys.left ? 1 : 0)
+
+    if (forwardInput !== 0 || strafeInput !== 0) {
+      const length = Math.hypot(forwardInput, strafeInput)
+      const normForward = forwardInput / length
+      const normStrafe = strafeInput / length
+
+      const sinYaw = Math.sin(camera.value.yaw)
+      const cosYaw = Math.cos(camera.value.yaw)
+
+      // Forward vector in Three.js (-sin(yaw), -cos(yaw))
+      // Right vector in Three.js (cos(yaw), -sin(yaw))
+      const dx = (-sinYaw * normForward + cosYaw * normStrafe) * WALK_SPEED * dt
+      const dz = (-cosYaw * normForward - sinYaw * normStrafe) * WALK_SPEED * dt
+
+      const clamped = clampToCorridor(camera.value.x + dx, camera.value.z + dz)
+      camera.value.x = clamped.x
+      camera.value.z = clamped.z
+
+      const nearest = findNearestStation(clamped.x, clamped.z)
+      if (nearest && nearest.id !== activeStationId.value) {
+        activeStationId.value = nearest.id
+        hudVisible.value = true
+      }
+    }
+  }
+
+  function setNavigationMode(mode: NavigationMode): void {
+    navigationMode.value = mode
+  }
+
+  return {
+    camera,
+    activeStationId,
+    activeStation,
+    hasMoved,
+    navigationMode,
+    isDashing,
+    hudVisible,
+    setKeyState,
+    resetKeys,
+    rotateBy,
+    dashToStation,
+    step,
+    setNavigationMode,
+  }
+}
