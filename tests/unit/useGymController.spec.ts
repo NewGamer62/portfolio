@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import {
   clampToCorridor,
+  isInsideObstacle,
   mapKeyToAction,
+  MAX_PITCH,
+  MIN_PITCH,
+  resolveGymPosition,
   useGymController,
 } from '@/acid-fit/composables/useGymController'
-import { GYM_CORRIDOR_BOUNDS, gymStations } from '@/acid-fit/data/gymStations'
+import { GYM_CORRIDOR_BOUNDS, GYM_OBSTACLES, gymStations } from '@/acid-fit/data/gymStations'
 
 describe('useGymController', () => {
   it('maps ZQSD, WASD and arrow keys consistently', () => {
@@ -20,10 +24,34 @@ describe('useGymController', () => {
     expect(mapKeyToAction('x')).toBeNull()
   })
 
-  it('clamps coordinates inside the guided corridor', () => {
+  it('clamps coordinates inside the walkable gym bounds', () => {
     const clamped = clampToCorridor(99, -99)
     expect(clamped.x).toBe(GYM_CORRIDOR_BOUNDS.maxX)
     expect(clamped.z).toBe(GYM_CORRIDOR_BOUNDS.minZ)
+  })
+
+  it('prevents walking through the reception desk and slides smoothly along its edge', () => {
+    const desk = GYM_OBSTACLES.find((o) => o.id === 'reception')!
+    const outsideZ = desk.maxZ + 0.5
+    const insideZ = (desk.minZ + desk.maxZ) / 2
+    const centerX = (desk.minX + desk.maxX) / 2
+
+    // Attempting diagonal move into the desk should slide along X while staying outside Z
+    const resolved = resolveGymPosition(centerX, outsideZ, centerX + 0.4, insideZ)
+    expect(isInsideObstacle(resolved.x, resolved.z)).toBe(false)
+    expect(resolved.z).toBe(outsideZ)
+    expect(resolved.x).toBeCloseTo(centerX + 0.4, 3)
+  })
+
+  it('allows freer vertical pitch down to see first-person body and up toward ceiling', () => {
+    const ctrl = useGymController('desktop')
+    ctrl.rotateBy(0, -5)
+    expect(ctrl.camera.value.pitch).toBe(MIN_PITCH)
+    expect(ctrl.camera.value.pitch).toBeLessThan(-1.0)
+
+    ctrl.rotateBy(0, 5)
+    expect(ctrl.camera.value.pitch).toBe(MAX_PITCH)
+    expect(ctrl.camera.value.pitch).toBeGreaterThan(0.9)
   })
 
   it('starts with hasMoved=false and hides tutorial as soon as movement starts', () => {
@@ -53,7 +81,7 @@ describe('useGymController', () => {
     expect(ctrl.camera.value.z).toBeCloseTo(backendStation.standPosition.z, 3)
   })
 
-  it('walks forward inside the corridor and keeps coordinates clamped', () => {
+  it('walks forward down the central aisle and stops cleanly before the PR counter obstacle', () => {
     const ctrl = useGymController('desktop')
     ctrl.camera.value.yaw = 0
     ctrl.setKeyState('z', true)
@@ -62,7 +90,7 @@ describe('useGymController', () => {
       ctrl.step(0.1)
     }
 
-    expect(ctrl.camera.value.z).toBe(GYM_CORRIDOR_BOUNDS.minZ)
+    expect(isInsideObstacle(ctrl.camera.value.x, ctrl.camera.value.z)).toBe(false)
     expect(ctrl.activeStationId.value).toBe('pr-wall')
   })
 })

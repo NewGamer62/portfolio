@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { GYM_CORRIDOR_BOUNDS, gymStations } from '@/acid-fit/data/gymStations'
+import { isInsideObstacle } from '@/acid-fit/composables/useGymController'
+import { GYM_CORRIDOR_BOUNDS, GYM_OBSTACLES, gymStations } from '@/acid-fit/data/gymStations'
 import { projects } from '@/data/projects'
 import { stackCategories } from '@/data/stack'
 
@@ -28,12 +29,15 @@ describe('gymStations data integrity', () => {
     }
   })
 
-  it('places every station standPosition inside the guided corridor bounds', () => {
+  it('places every station standPosition inside room bounds and outside obstacle hitboxes', () => {
     for (const station of gymStations) {
       expect(station.standPosition.x).toBeGreaterThanOrEqual(GYM_CORRIDOR_BOUNDS.minX)
       expect(station.standPosition.x).toBeLessThanOrEqual(GYM_CORRIDOR_BOUNDS.maxX)
       expect(station.standPosition.z).toBeGreaterThanOrEqual(GYM_CORRIDOR_BOUNDS.minZ)
       expect(station.standPosition.z).toBeLessThanOrEqual(GYM_CORRIDOR_BOUNDS.maxZ)
+      expect(
+        isInsideObstacle(station.standPosition.x, station.standPosition.z, GYM_OBSTACLES),
+      ).toBe(false)
     }
   })
 })
