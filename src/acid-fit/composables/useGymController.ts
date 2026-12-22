@@ -42,8 +42,28 @@ const WALK_SPEED = 4.6
 const KEY_TURN_SPEED = 1.65
 export const MIN_PITCH = -1.32
 export const MAX_PITCH = 1.05
+export const RECEPTION_PC_POSITION: Vec3 = { x: -5.08, y: 1.43, z: 6.82 }
+const RECEPTION_PC_MAX_DISTANCE = 4.4
+const RECEPTION_PC_MIN_DOT = 0.86
 const PROXIMITY_RADIUS = 2.8
 const DASH_DURATION = 0.65
+
+export function isLookingAtReceptionPc(camera: CameraState): boolean {
+  const dx = RECEPTION_PC_POSITION.x - camera.x
+  const dy = RECEPTION_PC_POSITION.y - camera.y
+  const dz = RECEPTION_PC_POSITION.z - camera.z
+  const dist = Math.hypot(dx, dy, dz)
+  if (dist > RECEPTION_PC_MAX_DISTANCE || dist < 0.001) return false
+
+  // Camera forward unit vector for Euler order YXZ
+  const cosPitch = Math.cos(camera.pitch)
+  const fx = -Math.sin(camera.yaw) * cosPitch
+  const fy = Math.sin(camera.pitch)
+  const fz = -Math.cos(camera.yaw) * cosPitch
+
+  const dot = (dx * fx + dy * fy + dz * fz) / dist
+  return dot >= RECEPTION_PC_MIN_DOT
+}
 
 export function clampToCorridor(
   x: number,
@@ -179,6 +199,8 @@ export function useGymController(initialMode: NavigationMode = 'desktop') {
   const activeStation = computed<GymStation>(() => {
     return gymStations.find((s) => s.id === activeStationId.value) ?? initialStation
   })
+
+  const lookingAtPc = computed<boolean>(() => isLookingAtReceptionPc(camera.value))
 
   function markMoved(): void {
     if (!hasMoved.value) {
@@ -324,6 +346,7 @@ export function useGymController(initialMode: NavigationMode = 'desktop') {
     camera,
     activeStationId,
     activeStation,
+    lookingAtPc,
     hasMoved,
     navigationMode,
     isDashing,
