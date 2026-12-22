@@ -82,6 +82,44 @@ function createAcidFitSignTexture(): THREE.CanvasTexture {
   return texture
 }
 
+function createLightMirrorTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas')
+  canvas.width = 512
+  canvas.height = 320
+  const ctx = canvas.getContext('2d')
+  if (ctx) {
+    // Bright silver-blue mirror glass gradient (reads as mirror, never as a dark off-screen TV)
+    const grad = ctx.createLinearGradient(0, 0, 512, 320)
+    grad.addColorStop(0, '#c7d4e4')
+    grad.addColorStop(0.5, '#dde6f0')
+    grad.addColorStop(1, '#b5c4d6')
+    ctx.fillStyle = grad
+    ctx.fillRect(0, 0, 512, 320)
+
+    // Subtle diagonal glass sheen streaks
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.34)'
+    ctx.beginPath()
+    ctx.moveTo(85, 0)
+    ctx.lineTo(155, 0)
+    ctx.lineTo(40, 320)
+    ctx.lineTo(-30, 320)
+    ctx.closePath()
+    ctx.fill()
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.22)'
+    ctx.beginPath()
+    ctx.moveTo(260, 0)
+    ctx.lineTo(298, 0)
+    ctx.lineTo(185, 320)
+    ctx.lineTo(147, 320)
+    ctx.closePath()
+    ctx.fill()
+  }
+  const tex = new THREE.CanvasTexture(canvas)
+  tex.colorSpace = THREE.SRGBColorSpace
+  return tex
+}
+
 function addZoneMat(
   scene: THREE.Scene,
   x: number,
@@ -177,15 +215,16 @@ export function createGymScene(): GymSceneHandle {
     metalness: 0.16,
     flatShading: true,
   })
+  const mirrorTex = createLightMirrorTexture()
   const mirrorMat = new THREE.MeshStandardMaterial({
-    color: 0x263142,
-    roughness: 0.18,
-    metalness: 0.75,
+    map: mirrorTex,
+    roughness: 0.14,
+    metalness: 0.35,
   })
   const mirrorFrameMat = new THREE.MeshStandardMaterial({
-    color: 0x3b4354,
-    roughness: 0.5,
-    metalness: 0.45,
+    color: 0x9aa4b5,
+    roughness: 0.4,
+    metalness: 0.55,
   })
   const ledWhiteMat = new THREE.MeshBasicMaterial({ color: 0xf4f5f7 })
   const ledOrangeMat = new THREE.MeshBasicMaterial({ color: 0xff6b00 })
@@ -206,19 +245,17 @@ export function createGymScene(): GymSceneHandle {
       pillar.position.set(side * 8.75, 2.5, z)
       scene.add(pillar)
     }
-
-    // Stylized gym mirrors along training zones
-    for (const mz of [-4.6, 0.5]) {
-      const frame = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.2, 3.6), mirrorFrameMat)
-      frame.position.set(side * 8.82, 1.75, mz)
-      scene.add(frame)
-
-      const glass = new THREE.Mesh(new THREE.PlaneGeometry(3.46, 2.06), mirrorMat)
-      glass.rotation.y = side === -1 ? Math.PI / 2 : -Math.PI / 2
-      glass.position.set(side * 8.78, 1.75, mz)
-      scene.add(glass)
-    }
   }
+
+  // Single bright stylized gym mirror placed specifically behind the dumbbell rack (left wall, z = 0.8)
+  const mirrorFrame = new THREE.Mesh(new THREE.BoxGeometry(0.05, 2.05, 3.2), mirrorFrameMat)
+  mirrorFrame.position.set(-8.82, 1.85, 0.8)
+  scene.add(mirrorFrame)
+
+  const mirrorGlass = new THREE.Mesh(new THREE.PlaneGeometry(3.08, 1.93), mirrorMat)
+  mirrorGlass.rotation.y = Math.PI / 2
+  mirrorGlass.position.set(-8.785, 1.85, 0.8)
+  scene.add(mirrorGlass)
 
   // Back wall (z = -11) & Entrance wall (z = +11)
   const backWall = new THREE.Mesh(new THREE.BoxGeometry(18.2, 5.0, 0.3), wallMat)

@@ -186,10 +186,10 @@ export function buildReceptionDesk(): THREE.Group {
 
   // Front glowing check-in display (distinct front side facing +Z)
   const screenTex = createScreenTexture('ACID-FIT CHECK-IN', [
-    'Bienvenue chez Noa Gaillard',
-    'BUT 3 Info · IUT Calais',
+    'Portfolio IDE IA disponible',
+    'Appuyer sur [E] pour y accéder',
+    'Noa Gaillard · BUT 3 Info',
     'Objectif : Stage Mars 2027',
-    'Statut : 7 zones ouvertes',
   ])
   const screenFace = new THREE.Mesh(
     new THREE.PlaneGeometry(0.58, 0.33),
@@ -642,29 +642,29 @@ export function buildPrWall(): THREE.Group {
   const boards: Array<{ x: number; tex: THREE.CanvasTexture }> = [
     {
       x: -2.45,
-      tex: createPrBoardTexture('PR #1 · BACKEND & IA', [
-        { label: 'NaturSQL', metric: '203 tests' },
-        { label: 'PixelHub', metric: '4 moteurs BDD' },
-        { label: 'Noa Cockpit MCP', metric: '100/100' },
-        { label: 'Repo-Doctor', metric: '< 50 ms' },
+      tex: createPrBoardTexture('PROJETS · IA & DONNÉES', [
+        { label: 'NaturSQL', metric: 'Text-to-SQL IA locale' },
+        { label: 'PixelHub', metric: 'API .NET · 4 BDD' },
+        { label: 'Noa Cockpit MCP', metric: 'Serveur agents IA' },
+        { label: 'AstroPhoto', metric: 'Traitement FITS' },
       ]),
     },
     {
       x: 0,
-      tex: createPrBoardTexture('RECORDS & PROFIL', [
+      tex: createPrBoardTexture('PROFIL & OBJECTIF', [
         { label: 'Noa Gaillard', metric: 'BUT 3 Info' },
-        { label: 'IUT de Calais', metric: 'Bac+2 validé' },
+        { label: 'IUT de Calais', metric: 'Fullstack & IA' },
         { label: 'Stage fin études', metric: 'Mars 2027' },
-        { label: 'Études de cas', metric: '8 projets' },
+        { label: 'Durée visée', metric: '14 à 16 sem.' },
       ]),
     },
     {
       x: 2.45,
-      tex: createPrBoardTexture('PR #2 · FULLSTACK & MOBILE', [
-        { label: 'Project206 SaaS', metric: '-80% montage' },
-        { label: 'FootNow', metric: '> 90% tests' },
-        { label: 'HeatTrainer', metric: 'React Native' },
-        { label: 'AstroPhoto', metric: 'FITS float64' },
+      tex: createPrBoardTexture('PROJETS · FULLSTACK & CLI', [
+        { label: 'Project206 SaaS', metric: 'Montage vidéo IA' },
+        { label: 'FootNow', metric: 'Microservices API' },
+        { label: 'HeatTrainer', metric: 'App mobile muscu' },
+        { label: 'Repo-Doctor', metric: 'CLI Audit Git Go' },
       ]),
     },
   ]
