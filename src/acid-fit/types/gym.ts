@@ -16,6 +16,14 @@ export interface CorridorBounds {
   maxZ: number
 }
 
+export interface ObstacleBox {
+  id: string
+  minX: number
+  maxX: number
+  minZ: number
+  maxZ: number
+}
+
 export interface GymStation {
   id: GymStationId
   order: number

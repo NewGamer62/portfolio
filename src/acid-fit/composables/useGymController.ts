@@ -1,11 +1,17 @@
 import { computed, ref } from 'vue'
-import { GYM_CORRIDOR_BOUNDS, GYM_EYE_HEIGHT, gymStations } from '@/acid-fit/data/gymStations'
+import {
+  GYM_CORRIDOR_BOUNDS,
+  GYM_EYE_HEIGHT,
+  GYM_OBSTACLES,
+  gymStations,
+} from '@/acid-fit/data/gymStations'
 import type {
   CameraState,
   CorridorBounds,
   GymStation,
   GymStationId,
   NavigationMode,
+  ObstacleBox,
   Vec3,
 } from '@/acid-fit/types/gym'
 
@@ -34,8 +40,9 @@ interface DashTransition {
 
 const WALK_SPEED = 4.6
 const KEY_TURN_SPEED = 1.65
-const MAX_PITCH = 0.42
-const PROXIMITY_RADIUS = 2.65
+export const MIN_PITCH = -1.32
+export const MAX_PITCH = 1.05
+const PROXIMITY_RADIUS = 2.8
 const DASH_DURATION = 0.65
 
 export function clampToCorridor(
@@ -49,6 +56,43 @@ export function clampToCorridor(
   }
 }
 
+export function isInsideObstacle(
+  x: number,
+  z: number,
+  obstacles: ObstacleBox[] = GYM_OBSTACLES,
+): boolean {
+  return obstacles.some((box) => x >= box.minX && x <= box.maxX && z >= box.minZ && z <= box.maxZ)
+}
+
+export function resolveGymPosition(
+  prevX: number,
+  prevZ: number,
+  nextX: number,
+  nextZ: number,
+  bounds: CorridorBounds = GYM_CORRIDOR_BOUNDS,
+  obstacles: ObstacleBox[] = GYM_OBSTACLES,
+): { x: number; z: number } {
+  const clamped = clampToCorridor(nextX, nextZ, bounds)
+
+  if (!isInsideObstacle(clamped.x, clamped.z, obstacles)) {
+    return clamped
+  }
+
+  // Slide along X axis if Z is blocked
+  const slideX = clampToCorridor(nextX, prevZ, bounds)
+  if (!isInsideObstacle(slideX.x, slideX.z, obstacles)) {
+    return slideX
+  }
+
+  // Slide along Z axis if X is blocked
+  const slideZ = clampToCorridor(prevX, nextZ, bounds)
+  if (!isInsideObstacle(slideZ.x, slideZ.z, obstacles)) {
+    return slideZ
+  }
+
+  return { x: prevX, z: prevZ }
+}
+
 export function computeLookAngles(from: Vec3, target: Vec3): { yaw: number; pitch: number } {
   const dx = target.x - from.x
   const dy = target.y - from.y
@@ -56,7 +100,7 @@ export function computeLookAngles(from: Vec3, target: Vec3): { yaw: number; pitc
   const horizontalDist = Math.hypot(dx, dz) || 0.0001
   // Three.js default camera looks down -Z, yaw = 0 faces -Z
   const yaw = Math.atan2(-dx, -dz)
-  const pitch = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, Math.atan2(dy, horizontalDist)))
+  const pitch = Math.max(MIN_PITCH, Math.min(MAX_PITCH, Math.atan2(dy, horizontalDist)))
   return { yaw, pitch }
 }
 
@@ -118,6 +162,7 @@ export function useGymController(initialMode: NavigationMode = 'desktop') {
   const hasMoved = ref(false)
   const navigationMode = ref<NavigationMode>(initialMode)
   const isDashing = ref(false)
+  const isWalking = ref(false)
   const hudVisible = ref(true)
 
   const keys: MovementKeys = {
@@ -160,6 +205,7 @@ export function useGymController(initialMode: NavigationMode = 'desktop') {
     keys.right = false
     keys.turnLeft = false
     keys.turnRight = false
+    isWalking.value = false
   }
 
   function rotateBy(deltaYaw: number, deltaPitch: number): void {
@@ -168,7 +214,7 @@ export function useGymController(initialMode: NavigationMode = 'desktop') {
       isDashing.value = false
     }
     camera.value.yaw += deltaYaw
-    camera.value.pitch = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, camera.value.pitch + deltaPitch))
+    camera.value.pitch = Math.max(MIN_PITCH, Math.min(MAX_PITCH, camera.value.pitch + deltaPitch))
     if (Math.abs(deltaYaw) > 0.002 || Math.abs(deltaPitch) > 0.002) {
       markMoved()
     }
@@ -198,6 +244,7 @@ export function useGymController(initialMode: NavigationMode = 'desktop') {
       targetStationId: target.id,
     }
     isDashing.value = true
+    isWalking.value = true
     activeStationId.value = target.id
     hudVisible.value = true
     markMoved()
@@ -222,6 +269,7 @@ export function useGymController(initialMode: NavigationMode = 'desktop') {
         activeStationId.value = activeDash.targetStationId
         activeDash = null
         isDashing.value = false
+        isWalking.value = false
       }
       return
     }
@@ -244,20 +292,27 @@ export function useGymController(initialMode: NavigationMode = 'desktop') {
       const sinYaw = Math.sin(camera.value.yaw)
       const cosYaw = Math.cos(camera.value.yaw)
 
-      // Forward vector in Three.js (-sin(yaw), -cos(yaw))
-      // Right vector in Three.js (cos(yaw), -sin(yaw))
       const dx = (-sinYaw * normForward + cosYaw * normStrafe) * WALK_SPEED * dt
       const dz = (-cosYaw * normForward - sinYaw * normStrafe) * WALK_SPEED * dt
 
-      const clamped = clampToCorridor(camera.value.x + dx, camera.value.z + dz)
-      camera.value.x = clamped.x
-      camera.value.z = clamped.z
+      const resolved = resolveGymPosition(
+        camera.value.x,
+        camera.value.z,
+        camera.value.x + dx,
+        camera.value.z + dz,
+      )
+      const moved = Math.hypot(resolved.x - camera.value.x, resolved.z - camera.value.z) > 0.0005
+      isWalking.value = moved
+      camera.value.x = resolved.x
+      camera.value.z = resolved.z
 
-      const nearest = findNearestStation(clamped.x, clamped.z)
+      const nearest = findNearestStation(resolved.x, resolved.z)
       if (nearest && nearest.id !== activeStationId.value) {
         activeStationId.value = nearest.id
         hudVisible.value = true
       }
+    } else {
+      isWalking.value = false
     }
   }
 
@@ -272,6 +327,7 @@ export function useGymController(initialMode: NavigationMode = 'desktop') {
     hasMoved,
     navigationMode,
     isDashing,
+    isWalking,
     hudVisible,
     setKeyState,
     resetKeys,
