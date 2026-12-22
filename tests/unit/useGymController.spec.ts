@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import {
   clampToCorridor,
+  computeLookAngles,
   isInsideObstacle,
+  isLookingAtReceptionPc,
   mapKeyToAction,
   MAX_PITCH,
   MIN_PITCH,
+  RECEPTION_PC_POSITION,
   resolveGymPosition,
   useGymController,
 } from '@/acid-fit/composables/useGymController'
@@ -92,5 +95,37 @@ describe('useGymController', () => {
 
     expect(isInsideObstacle(ctrl.camera.value.x, ctrl.camera.value.z)).toBe(false)
     expect(ctrl.activeStationId.value).toBe('pr-wall')
+  })
+
+  it('detects when the visitor is close and looking at the reception PC for the [E] redirect', () => {
+    const closePos = { x: -4.4, y: 1.68, z: 8.6 }
+    const towardPc = computeLookAngles(closePos, RECEPTION_PC_POSITION)
+    expect(
+      isLookingAtReceptionPc({
+        ...closePos,
+        yaw: towardPc.yaw,
+        pitch: towardPc.pitch,
+      }),
+    ).toBe(true)
+
+    // Looking opposite direction should not trigger prompt
+    expect(
+      isLookingAtReceptionPc({
+        ...closePos,
+        yaw: towardPc.yaw + Math.PI,
+        pitch: 0,
+      }),
+    ).toBe(false)
+
+    // Standing far away at the PR wall should not trigger prompt
+    const farPos = { x: 0, y: 1.68, z: -6.8 }
+    const farTowardPc = computeLookAngles(farPos, RECEPTION_PC_POSITION)
+    expect(
+      isLookingAtReceptionPc({
+        ...farPos,
+        yaw: farTowardPc.yaw,
+        pitch: farTowardPc.pitch,
+      }),
+    ).toBe(false)
   })
 })

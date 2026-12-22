@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { ChevronDown, ChevronUp, FolderKanban, Mail } from 'lucide-vue-next'
-import { ref } from 'vue'
+import { FolderKanban, Mail } from 'lucide-vue-next'
 import { gymStations } from '@/acid-fit/data/gymStations'
 import type { GymStation, GymStationId } from '@/acid-fit/types/gym'
 
@@ -15,8 +14,6 @@ const emit = defineEmits<{
   openPrWall: []
   openContact: []
 }>()
-
-const dialogueOpen = ref(true)
 </script>
 
 <template>
@@ -33,12 +30,9 @@ const dialogueOpen = ref(true)
           class="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[#ff6b00]/80 bg-[#1e232e]"
         >
           <svg viewBox="0 0 48 48" class="h-11 w-11">
-            <!-- Black compression shoulders -->
             <path d="M8 48 C10 37 16 34 24 34 C32 34 38 37 40 48 Z" fill="#1b1e25" />
-            <!-- Neck & face -->
             <rect x="20" y="29" width="8" height="7" fill="#e5bea5" />
             <rect x="15" y="14" width="18" height="17" rx="4" fill="#e5bea5" />
-            <!-- Curly dark ginger hair -->
             <path
               d="M13 17 C13 9 20 7 24 8 C29 7 35 10 35 17 C33 13 29 12 24 13 C19 12 15 13 13 17 Z"
               fill="#8c3f19"
@@ -46,13 +40,11 @@ const dialogueOpen = ref(true)
             <circle cx="18" cy="11" r="3.2" fill="#a34b1e" />
             <circle cx="24" cy="9.8" r="3.5" fill="#8c3f19" />
             <circle cx="30" cy="11.2" r="3" fill="#a34b1e" />
-            <!-- Blue eyes & thin round black glasses -->
             <circle cx="20" cy="21" r="1.4" fill="#3a7bd5" />
             <circle cx="28" cy="21" r="1.4" fill="#3a7bd5" />
             <circle cx="20" cy="21" r="3.4" fill="none" stroke="#181a1f" stroke-width="1.3" />
             <circle cx="28" cy="21" r="3.4" fill="none" stroke="#181a1f" stroke-width="1.3" />
             <line x1="23.4" y1="21" x2="24.6" y2="21" stroke="#181a1f" stroke-width="1.3" />
-            <!-- Friendly smile -->
             <path
               d="M21 26.5 Q24 28.5 27 26.5"
               fill="none"
@@ -64,26 +56,14 @@ const dialogueOpen = ref(true)
         </div>
 
         <div class="min-w-0 flex-1">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-semibold tracking-wide text-[#ff8533]">Noa</span>
-              <span class="font-mono text-[10px] uppercase tracking-wider text-[#8d96a8]">
-                Guide · {{ activeStation.machineName }}
-              </span>
-            </div>
-            <button
-              type="button"
-              :aria-label="dialogueOpen ? 'Réduire le dialogue' : 'Afficher le dialogue'"
-              class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] text-[#9ca4b4] transition-colors hover:bg-[#eef0f5]/10 hover:text-[#f4f5f7]"
-              @click="dialogueOpen = !dialogueOpen"
-            >
-              <span>{{ dialogueOpen ? 'Réduire' : 'Ouvrir' }}</span>
-              <ChevronDown v-if="dialogueOpen" class="h-3.5 w-3.5" />
-              <ChevronUp v-else class="h-3.5 w-3.5" />
-            </button>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold tracking-wide text-[#ff8533]">Noa</span>
+            <span class="font-mono text-[10px] uppercase tracking-wider text-[#8d96a8]">
+              Guide · {{ activeStation.machineName }}
+            </span>
           </div>
 
-          <p v-if="dialogueOpen" class="mt-1 text-sm leading-relaxed text-[#eef0f5] sm:text-[15px]">
+          <p class="mt-1 text-sm leading-relaxed text-[#eef0f5] sm:text-[15px]">
             « {{ activeStation.guidePrompt }} »
           </p>
         </div>
