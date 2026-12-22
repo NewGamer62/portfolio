@@ -3,11 +3,13 @@ import * as THREE from 'three'
 import { onMounted, onUnmounted, ref } from 'vue'
 import { gymStations } from '@/acid-fit/data/gymStations'
 import { createGymScene, type GymSceneHandle } from '@/acid-fit/engine/createGymScene'
-import type { CameraState, GymStationId } from '@/acid-fit/types/gym'
+import type { CameraState, GymStationId, NavigationMode } from '@/acid-fit/types/gym'
 
 interface Props {
   cameraState: CameraState
   activeStationId: GymStationId
+  navigationMode: NavigationMode
+  isWalking: boolean
   stepFrame: (dt: number) => void
 }
 
@@ -53,6 +55,7 @@ function pickStationAt(clientX: number, clientY: number): GymStationId | null {
   raycaster.setFromCamera(pointerNdc, camera)
   const hits = raycaster.intersectObjects(gymScene.interactiveObjects, true)
   for (const hit of hits) {
+    if (!hit.object.visible) continue
     const stationId = hit.object.userData.stationId as GymStationId | undefined
     if (stationId) return stationId
   }
@@ -76,7 +79,7 @@ function handlePointerMove(event: PointerEvent): void {
     dragDistance += Math.hypot(event.clientX - pointerDownX, event.clientY - pointerDownY)
     lastPointerX = event.clientX
     lastPointerY = event.clientY
-    emit('rotate', dx * 0.0042, dy * 0.0032)
+    emit('rotate', dx * 0.0042, dy * 0.0038)
     return
   }
 
@@ -138,7 +141,15 @@ function animate(now: number): void {
   camera.rotation.x = props.cameraState.pitch
 
   cameraVec.copy(camera.position)
-  gymScene.update(elapsed, props.activeStationId, hoveredStationId.value, cameraVec)
+  gymScene.update(
+    elapsed,
+    props.activeStationId,
+    hoveredStationId.value,
+    cameraVec,
+    props.cameraState.yaw,
+    props.isWalking,
+    props.navigationMode === 'touch',
+  )
   renderer.render(gymScene.scene, camera)
 }
 
@@ -162,9 +173,9 @@ onMounted(() => {
     container.appendChild(renderer.domElement)
 
     camera = new THREE.PerspectiveCamera(
-      62,
+      64,
       (container.clientWidth || window.innerWidth) / (container.clientHeight || window.innerHeight),
-      0.1,
+      0.08,
       65,
     )
     gymScene = createGymScene()

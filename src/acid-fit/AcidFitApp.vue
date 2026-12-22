@@ -14,6 +14,7 @@ const {
   activeStation,
   hasMoved,
   navigationMode,
+  isWalking,
   hudVisible,
   setKeyState,
   resetKeys,
@@ -64,6 +65,8 @@ onUnmounted(() => {
     <GymCanvas
       :camera-state="camera"
       :active-station-id="activeStationId"
+      :navigation-mode="navigationMode"
+      :is-walking="isWalking"
       :step-frame="step"
       @dash-station="dashToStation"
       @rotate="rotateBy"

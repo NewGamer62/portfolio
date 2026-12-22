@@ -47,7 +47,7 @@ defineProps<Props>()
           </kbd>
         </div>
         <p class="font-mono text-xs tracking-wide text-white/80">
-          Déplacement · Glisser pour regarder · Clic sur les repères orange
+          Déplacement · Glisser pour regarder · Clic sur une machine
         </p>
       </div>
 

@@ -1,5 +1,9 @@
 import * as THREE from 'three'
 import { gymStations } from '@/acid-fit/data/gymStations'
+import {
+  buildFirstPersonBody,
+  type FirstPersonBodyHandle,
+} from '@/acid-fit/engine/buildFirstPersonBody'
 import { buildGuideAvatar, type GuideAvatarHandle } from '@/acid-fit/engine/buildGuideAvatar'
 import {
   buildBenchAndFocusStation,
@@ -16,11 +20,15 @@ export interface GymSceneHandle {
   scene: THREE.Scene
   interactiveObjects: THREE.Object3D[]
   avatar: GuideAvatarHandle
+  firstPersonBody: FirstPersonBodyHandle
   update: (
     elapsed: number,
     activeStationId: GymStationId,
     hoveredStationId: GymStationId | null,
     cameraPos: THREE.Vector3,
+    cameraYaw: number,
+    isWalking: boolean,
+    showFloorMarkers: boolean,
   ) => void
   dispose: () => void
 }
@@ -31,12 +39,12 @@ function createFloorTexture(): THREE.CanvasTexture {
   canvas.height = 256
   const ctx = canvas.getContext('2d')
   if (ctx) {
-    ctx.fillStyle = '#20242c'
+    ctx.fillStyle = '#252a34'
     ctx.fillRect(0, 0, 256, 256)
-    ctx.strokeStyle = '#2c323e'
+    ctx.strokeStyle = '#313846'
     ctx.lineWidth = 4
     ctx.strokeRect(2, 2, 252, 252)
-    ctx.strokeStyle = '#191c23'
+    ctx.strokeStyle = '#1e222b'
     ctx.lineWidth = 2
     ctx.beginPath()
     ctx.moveTo(128, 0)
@@ -48,7 +56,7 @@ function createFloorTexture(): THREE.CanvasTexture {
   const texture = new THREE.CanvasTexture(canvas)
   texture.wrapS = THREE.RepeatWrapping
   texture.wrapT = THREE.RepeatWrapping
-  texture.repeat.set(14, 32)
+  texture.repeat.set(18, 22)
   return texture
 }
 
@@ -58,7 +66,7 @@ function createAcidFitSignTexture(): THREE.CanvasTexture {
   canvas.height = 256
   const ctx = canvas.getContext('2d')
   if (ctx) {
-    ctx.fillStyle = '#14161b'
+    ctx.fillStyle = '#161921'
     ctx.fillRect(0, 0, 1024, 256)
     ctx.font = '700 132px "IBM Plex Sans", sans-serif'
     ctx.textBaseline = 'middle'
@@ -74,197 +82,226 @@ function createAcidFitSignTexture(): THREE.CanvasTexture {
   return texture
 }
 
-function createChevronGeometry(): THREE.ShapeGeometry {
-  const shape = new THREE.Shape()
-  shape.moveTo(0, 0.35)
-  shape.lineTo(0.45, -0.1)
-  shape.lineTo(0.45, -0.28)
-  shape.lineTo(0, 0.17)
-  shape.lineTo(-0.45, -0.28)
-  shape.lineTo(-0.45, -0.1)
-  shape.closePath()
-  return new THREE.ShapeGeometry(shape)
+function addZoneMat(
+  scene: THREE.Scene,
+  x: number,
+  z: number,
+  width: number,
+  depth: number,
+  color: number,
+): void {
+  const mat = new THREE.Mesh(
+    new THREE.PlaneGeometry(width, depth),
+    new THREE.MeshStandardMaterial({ color, roughness: 0.9, metalness: 0.04 }),
+  )
+  mat.rotation.x = -Math.PI / 2
+  mat.position.set(x, 0.006, z)
+  scene.add(mat)
+
+  // Thin orange perimeter accent
+  const edgeMat = new THREE.MeshBasicMaterial({ color: 0xff6b00 })
+  const topEdge = new THREE.Mesh(new THREE.PlaneGeometry(width, 0.04), edgeMat)
+  topEdge.rotation.x = -Math.PI / 2
+  topEdge.position.set(x, 0.009, z - depth / 2)
+  scene.add(topEdge)
+
+  const bottomEdge = new THREE.Mesh(new THREE.PlaneGeometry(width, 0.04), edgeMat)
+  bottomEdge.rotation.x = -Math.PI / 2
+  bottomEdge.position.set(x, 0.009, z + depth / 2)
+  scene.add(bottomEdge)
 }
 
 export function createGymScene(): GymSceneHandle {
   const scene = new THREE.Scene()
   scene.background = new THREE.Color(0x14161b)
-  scene.fog = new THREE.Fog(0x14161b, 20, 40)
+  scene.fog = new THREE.Fog(0x14161b, 22, 42)
 
-  // Balanced clean gym lighting
-  const hemiLight = new THREE.HemisphereLight(0xf2f4f8, 0x1a1e26, 0.95)
+  // Richer zoned gym lighting so flat-shaded low-poly facets read sharply
+  const hemiLight = new THREE.HemisphereLight(0xf5f7fb, 0x1c202a, 1.05)
   scene.add(hemiLight)
 
-  const dirLight = new THREE.DirectionalLight(0xfff5eb, 1.15)
-  dirLight.position.set(4, 10, 6)
+  const dirLight = new THREE.DirectionalLight(0xfff6ed, 1.2)
+  dirLight.position.set(5, 11, 7)
   scene.add(dirLight)
 
-  const backFill = new THREE.DirectionalLight(0xff8c42, 0.45)
-  backFill.position.set(-5, 6, -14)
-  scene.add(backFill)
+  const entranceLight = new THREE.PointLight(0xfff1e0, 18, 16, 1.8)
+  entranceLight.position.set(-1.5, 4.3, 6.8)
+  scene.add(entranceLight)
 
-  // Floor (14m x 32m)
+  const centerLight = new THREE.PointLight(0xffffff, 18, 18, 1.8)
+  centerLight.position.set(0, 4.4, -1.5)
+  scene.add(centerLight)
+
+  const prWallLight = new THREE.PointLight(0xff9c55, 20, 15, 1.7)
+  prWallLight.position.set(0, 4.1, -8.5)
+  scene.add(prWallLight)
+
+  // Main floor (18m x 22m)
   const floorTex = createFloorTexture()
   const floor = new THREE.Mesh(
-    new THREE.PlaneGeometry(14, 32),
+    new THREE.PlaneGeometry(18, 22),
     new THREE.MeshStandardMaterial({
       map: floorTex,
-      roughness: 0.88,
-      metalness: 0.05,
-    }),
-  )
-  floor.rotation.x = -Math.PI / 2
-  floor.position.set(0, 0, -2)
-  scene.add(floor)
-
-  // Central guided walkway strip
-  const walkway = new THREE.Mesh(
-    new THREE.PlaneGeometry(3.8, 28),
-    new THREE.MeshStandardMaterial({
-      color: 0x292e38,
-      roughness: 0.82,
+      roughness: 0.86,
       metalness: 0.06,
     }),
   )
-  walkway.rotation.x = -Math.PI / 2
-  walkway.position.set(0, 0.008, -1.5)
-  scene.add(walkway)
+  floor.rotation.x = -Math.PI / 2
+  floor.position.set(0, 0, 0)
+  scene.add(floor)
 
-  // Subtle orange side borders & chevrons along the central walkway
-  const orangeGlowMat = new THREE.MeshStandardMaterial({
-    color: 0xff6b00,
-    emissive: 0xff6b00,
-    emissiveIntensity: 0.45,
-    roughness: 0.4,
-  })
+  // Natural gym floor zones
+  addZoneMat(scene, -6.1, -2.1, 5.1, 10.2, 0x1b1f27) // Free weights zone (left)
+  addZoneMat(scene, 5.9, -2.4, 5.1, 9.6, 0x1b1f27) // Guided machines zone (right)
+  addZoneMat(scene, 6.3, 5.4, 4.4, 4.8, 0x1e222c) // Cardio zone (front right)
 
-  for (const x of [-1.86, 1.86]) {
-    const border = new THREE.Mesh(new THREE.PlaneGeometry(0.06, 26), orangeGlowMat)
-    border.rotation.x = -Math.PI / 2
-    border.position.set(x, 0.012, -1.5)
-    scene.add(border)
-  }
+  // Open central circulation aisle
+  const aisle = new THREE.Mesh(
+    new THREE.PlaneGeometry(3.4, 18.2),
+    new THREE.MeshStandardMaterial({ color: 0x2c323e, roughness: 0.82, metalness: 0.05 }),
+  )
+  aisle.rotation.x = -Math.PI / 2
+  aisle.position.set(0, 0.005, 0.2)
+  scene.add(aisle)
 
-  const chevronGeo = createChevronGeometry()
-  for (let z = 8.5; z >= -10.5; z -= 3.2) {
-    const chevron = new THREE.Mesh(chevronGeo, orangeGlowMat)
-    chevron.rotation.x = -Math.PI / 2
-    chevron.position.set(0, 0.013, z)
-    scene.add(chevron)
-  }
-
-  // Walls & Ceiling
+  // Walls, columns, stylized gym mirrors & ceiling
   const wallMat = new THREE.MeshStandardMaterial({
-    color: 0x171a21,
-    roughness: 0.86,
-    metalness: 0.06,
+    color: 0x181c24,
+    roughness: 0.84,
+    metalness: 0.08,
     flatShading: true,
   })
   const pillarMat = new THREE.MeshStandardMaterial({
-    color: 0x1e222b,
-    roughness: 0.78,
-    metalness: 0.12,
+    color: 0x232834,
+    roughness: 0.72,
+    metalness: 0.16,
     flatShading: true,
+  })
+  const mirrorMat = new THREE.MeshStandardMaterial({
+    color: 0x263142,
+    roughness: 0.18,
+    metalness: 0.75,
+  })
+  const mirrorFrameMat = new THREE.MeshStandardMaterial({
+    color: 0x3b4354,
+    roughness: 0.5,
+    metalness: 0.45,
   })
   const ledWhiteMat = new THREE.MeshBasicMaterial({ color: 0xf4f5f7 })
   const ledOrangeMat = new THREE.MeshBasicMaterial({ color: 0xff6b00 })
 
-  // Left & Right walls
   for (const side of [-1, 1]) {
-    const wall = new THREE.Mesh(new THREE.BoxGeometry(0.25, 4.8, 32), wallMat)
-    wall.position.set(side * 7, 2.4, -2)
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(0.28, 5.0, 22), wallMat)
+    wall.position.set(side * 9, 2.5, 0)
     scene.add(wall)
 
-    // Orange horizontal architectural band
-    const band = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.16, 31.6), ledOrangeMat)
-    band.position.set(side * 6.84, 3.65, -2)
+    // Upper orange architectural stripe
+    const band = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.16, 21.6), ledOrangeMat)
+    band.position.set(side * 8.83, 3.85, 0)
     scene.add(band)
 
-    // Wall pillars every 6m
-    for (let z = 11; z >= -15; z -= 6.5) {
-      const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.45, 4.8, 0.5), pillarMat)
-      pillar.position.set(side * 6.75, 2.4, z)
+    // Structural pillars
+    for (let z = 8; z >= -8; z -= 5.4) {
+      const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.46, 5.0, 0.48), pillarMat)
+      pillar.position.set(side * 8.75, 2.5, z)
       scene.add(pillar)
+    }
+
+    // Stylized gym mirrors along training zones
+    for (const mz of [-4.6, 0.5]) {
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.2, 3.6), mirrorFrameMat)
+      frame.position.set(side * 8.82, 1.75, mz)
+      scene.add(frame)
+
+      const glass = new THREE.Mesh(new THREE.PlaneGeometry(3.46, 2.06), mirrorMat)
+      glass.rotation.y = side === -1 ? Math.PI / 2 : -Math.PI / 2
+      glass.position.set(side * 8.78, 1.75, mz)
+      scene.add(glass)
     }
   }
 
-  // Back wall (z = -18) & Entrance wall (z = +14)
-  const backWall = new THREE.Mesh(new THREE.BoxGeometry(14.2, 4.8, 0.3), wallMat)
-  backWall.position.set(0, 2.4, -18)
+  // Back wall (z = -11) & Entrance wall (z = +11)
+  const backWall = new THREE.Mesh(new THREE.BoxGeometry(18.2, 5.0, 0.3), wallMat)
+  backWall.position.set(0, 2.5, -11)
   scene.add(backWall)
 
-  const entranceWall = new THREE.Mesh(new THREE.BoxGeometry(14.2, 4.8, 0.3), wallMat)
-  entranceWall.position.set(0, 2.4, 14)
+  const entranceWall = new THREE.Mesh(new THREE.BoxGeometry(18.2, 5.0, 0.3), wallMat)
+  entranceWall.position.set(0, 2.5, 11)
   scene.add(entranceWall)
 
-  // Ceiling + LED strips
-  const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(14, 32), wallMat)
+  // Ceiling + industrial beams + LED bars
+  const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(18, 22), wallMat)
   ceiling.rotation.x = Math.PI / 2
-  ceiling.position.set(0, 4.8, -2)
+  ceiling.position.set(0, 5.0, 0)
   scene.add(ceiling)
 
-  for (let z = 10; z >= -14; z -= 6) {
-    const beam = new THREE.Mesh(new THREE.BoxGeometry(13.6, 0.22, 0.22), pillarMat)
-    beam.position.set(0, 4.68, z)
+  for (let z = 7.5; z >= -7.5; z -= 5) {
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(17.6, 0.22, 0.24), pillarMat)
+    beam.position.set(0, 4.88, z)
     scene.add(beam)
 
-    for (const x of [-3.2, 3.2]) {
-      const led = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.05, 3.2), ledWhiteMat)
-      led.position.set(x, 4.74, z - 1.5)
+    for (const x of [-4.6, 0, 4.6]) {
+      const led = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.05, 3.0), ledWhiteMat)
+      led.position.set(x, 4.94, z - 1.2)
       scene.add(led)
     }
   }
 
-  // ACID-FIT wall sign on back wall
+  // ACID-FIT wall sign above the PR Wall
   const signTex = createAcidFitSignTexture()
   const signMesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(6.2, 1.55),
+    new THREE.PlaneGeometry(6.4, 1.6),
     new THREE.MeshBasicMaterial({ map: signTex }),
   )
-  signMesh.position.set(0, 3.55, -17.78)
+  signMesh.position.set(0, 3.72, -10.82)
   scene.add(signMesh)
 
-  // Avatar guide (Noa) at welcome station
+  // Avatar guide (Noa) near entrance facing visitor
   const avatar = buildGuideAvatar()
-  avatar.group.position.set(0.95, 0, 6.9)
-  avatar.group.rotation.y = -0.25
+  avatar.group.position.set(-1.4, 0, 6.2)
+  avatar.group.rotation.y = 0.45
   avatar.group.traverse((child) => {
     child.userData.stationId = 'welcome'
   })
   scene.add(avatar.group)
 
-  // Reception desk on left of welcome
+  // Neutral inclusive first-person body when visitor looks down
+  const firstPersonBody = buildFirstPersonBody()
+  scene.add(firstPersonBody.group)
+
+  // Reception desk (left of entrance, oriented toward visitor)
   const reception = buildReceptionDesk()
-  reception.position.set(-2.9, 0, 7.3)
-  reception.rotation.y = 0.25
+  reception.position.set(-5.4, 0, 6.8)
   scene.add(reception)
 
-  // Machines along the guided walkway
+  // Zone Cardio (front right)
+  const cardioZone = buildCardioZone()
+  cardioZone.position.set(6.4, 0, 5.4)
+  scene.add(cardioZone)
+
+  // Zone Poids Libres (left)
+  const benchStation = buildBenchAndFocusStation()
+  benchStation.position.set(-6.2, 0, 0.8)
+  scene.add(benchStation)
+
   const squatRack = buildSquatRack()
-  squatRack.position.set(-4.6, 0, 3.5)
+  squatRack.position.set(-6.2, 0, -4.6)
   scene.add(squatRack)
 
+  // Zone Machines Guidées (right)
   const legPress = buildLegPress()
-  legPress.position.set(4.6, 0, 0.5)
+  legPress.position.set(6.0, 0, 0.2)
   scene.add(legPress)
 
   const cableCrossover = buildCableCrossover()
-  cableCrossover.position.set(-4.6, 0, -3.0)
+  cableCrossover.position.set(5.6, 0, -4.8)
   scene.add(cableCrossover)
 
-  const benchStation = buildBenchAndFocusStation()
-  benchStation.position.set(4.6, 0, -6.0)
-  scene.add(benchStation)
-
-  const cardioZone = buildCardioZone()
-  cardioZone.position.set(-4.6, 0, -9.5)
-  scene.add(cardioZone)
-
+  // Back wall: PR Wall + Exit Counter
   const prWall = buildPrWall()
-  prWall.position.set(0, 0, -16.8)
+  prWall.position.set(0, 0, -10.5)
   scene.add(prWall)
 
-  // Interactive orange floor dash markers (Street View style)
   const interactiveObjects: THREE.Object3D[] = [
     avatar.group,
     reception,
@@ -276,6 +313,7 @@ export function createGymScene(): GymSceneHandle {
     prWall,
   ]
 
+  // Floor dash rings (shown only in touch/mobile mode; hidden on desktop)
   const markerMeshes = new Map<
     GymStationId,
     { ring: THREE.Mesh; disc: THREE.Mesh; material: THREE.MeshBasicMaterial }
@@ -292,17 +330,18 @@ export function createGymScene(): GymSceneHandle {
     const ring = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.56, 28), ringMat)
     ring.rotation.x = -Math.PI / 2
     ring.position.set(station.standPosition.x, 0.02, station.standPosition.z)
+    ring.visible = false
     ring.userData.stationId = station.id
     ring.userData.isFloorMarker = true
     scene.add(ring)
 
-    // Invisible click target covering the center of the ring for easy clicking/tapping
     const disc = new THREE.Mesh(
       new THREE.CircleGeometry(0.62, 20),
       new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.0, side: THREE.DoubleSide }),
     )
     disc.rotation.x = -Math.PI / 2
     disc.position.set(station.standPosition.x, 0.022, station.standPosition.z)
+    disc.visible = false
     disc.userData.stationId = station.id
     disc.userData.isFloorMarker = true
     scene.add(disc)
@@ -316,11 +355,19 @@ export function createGymScene(): GymSceneHandle {
     activeStationId: GymStationId,
     hoveredStationId: GymStationId | null,
     cameraPos: THREE.Vector3,
+    cameraYaw: number,
+    isWalking: boolean,
+    showFloorMarkers: boolean,
   ): void {
     avatar.update(elapsed, cameraPos)
+    firstPersonBody.update(cameraPos.x, cameraPos.z, cameraYaw, elapsed, isWalking)
 
     const pulse = 1 + Math.sin(elapsed * 3.0) * 0.045
     for (const [id, marker] of markerMeshes.entries()) {
+      marker.ring.visible = showFloorMarkers
+      marker.disc.visible = showFloorMarkers
+      if (!showFloorMarkers) continue
+
       const isActive = id === activeStationId
       const isHovered = id === hoveredStationId
       marker.ring.scale.setScalar(isHovered ? 1.14 : isActive ? pulse : 1.0)
@@ -348,6 +395,7 @@ export function createGymScene(): GymSceneHandle {
     scene,
     interactiveObjects,
     avatar,
+    firstPersonBody,
     update,
     dispose,
   }
