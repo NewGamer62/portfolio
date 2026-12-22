@@ -7,7 +7,7 @@ export const profile: ProfileInfo = {
   role: 'Concepteur Développeur Fullstack & Intégration IA',
   tagline: 'APIs robustes, persistance polyglotte et outillage IA pragmatique.',
   location: 'Calais, France',
-  education: 'BUT 3 Informatique - IUT de Calais (Grade Bac+2 validé)',
+  education: 'BUT 3 Informatique - IUT de Calais',
   availability: "Stage de fin d'études (14 à 16 semaines) dès mars 2027",
   bio: "Étudiant en 3ème année de BUT Informatique à l'IUT de Calais, spécialisé en conception logicielle, architectures distribuées et intégration d'IA locale (LLMs Ollama, Text-to-SQL, serveurs MCP). Je conçois des applications web, des APIs typées et des outils CLI avec une exigence constante sur la fiabilité, les tests automatisés et la livraison continue.",
   email: 'noagaillard0210@gmail.com',

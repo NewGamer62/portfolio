@@ -19,7 +19,7 @@ export const timelineEntries: TimelineEntry[] = [
   {
     id: 'but-3-calais',
     period: '2024 - 2027',
-    title: 'BUT Informatique (3ème année en cours, Grade Bac+2 validé)',
+    title: 'BUT 3 Informatique',
     organization: "IUT du Littoral Côte d'Opale - Site de Calais",
     location: 'Calais, France',
     type: 'formation',
