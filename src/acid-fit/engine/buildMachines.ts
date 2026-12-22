@@ -26,92 +26,297 @@ function tagStation(group: THREE.Group, stationId: GymStationId): THREE.Group {
   return group
 }
 
+function createScreenTexture(title: string, lines: string[]): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas')
+  canvas.width = 512
+  canvas.height = 320
+  const ctx = canvas.getContext('2d')
+  if (ctx) {
+    ctx.fillStyle = '#11141c'
+    ctx.fillRect(0, 0, 512, 320)
+
+    // Header bar
+    ctx.fillStyle = '#ff6b00'
+    ctx.fillRect(0, 0, 512, 48)
+    ctx.fillStyle = '#111318'
+    ctx.font = '700 22px "IBM Plex Sans", sans-serif'
+    ctx.textBaseline = 'middle'
+    ctx.fillText(title, 20, 25)
+
+    // Status indicator dot
+    ctx.fillStyle = '#22c55e'
+    ctx.beginPath()
+    ctx.arc(482, 24, 7, 0, Math.PI * 2)
+    ctx.fill()
+
+    // Body lines
+    ctx.fillStyle = '#f4f5f7'
+    ctx.font = '600 24px "IBM Plex Sans", sans-serif'
+    lines.forEach((line, idx) => {
+      ctx.fillStyle = idx === 0 ? '#f4f5f7' : '#a6aebf'
+      ctx.font =
+        idx === 0 ? '600 24px "IBM Plex Sans", sans-serif' : '400 19px "IBM Plex Mono", monospace'
+      ctx.fillText(line, 24, 96 + idx * 42)
+    })
+
+    // Subtle bottom bar
+    ctx.fillStyle = '#232836'
+    ctx.fillRect(24, 268, 464, 16)
+    ctx.fillStyle = '#ff6b00'
+    ctx.fillRect(24, 268, 310, 16)
+  }
+  const tex = new THREE.CanvasTexture(canvas)
+  tex.colorSpace = THREE.SRGBColorSpace
+  return tex
+}
+
+function createPrBoardTexture(
+  category: string,
+  entries: Array<{ label: string; metric: string }>,
+): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas')
+  canvas.width = 512
+  canvas.height = 384
+  const ctx = canvas.getContext('2d')
+  if (ctx) {
+    ctx.fillStyle = '#151922'
+    ctx.fillRect(0, 0, 512, 384)
+
+    // Top orange accent header
+    ctx.fillStyle = '#ff6b00'
+    ctx.fillRect(0, 0, 512, 10)
+
+    ctx.fillStyle = '#ff8533'
+    ctx.font = '600 18px "IBM Plex Mono", monospace'
+    ctx.fillText(category, 28, 52)
+
+    ctx.strokeStyle = '#2a3140'
+    ctx.lineWidth = 2
+    ctx.beginPath()
+    ctx.moveTo(28, 72)
+    ctx.lineTo(484, 72)
+    ctx.stroke()
+
+    entries.forEach((entry, idx) => {
+      const y = 118 + idx * 64
+      ctx.fillStyle = '#1d222e'
+      ctx.fillRect(28, y - 24, 456, 48)
+      ctx.fillStyle = '#ff6b00'
+      ctx.fillRect(28, y - 24, 5, 48)
+
+      ctx.fillStyle = '#f4f5f7'
+      ctx.font = '600 21px "IBM Plex Sans", sans-serif'
+      ctx.textAlign = 'left'
+      ctx.fillText(entry.label, 46, y + 7)
+
+      ctx.fillStyle = '#ff8533'
+      ctx.font = '500 18px "IBM Plex Mono", monospace'
+      ctx.textAlign = 'right'
+      ctx.fillText(entry.metric, 468, y + 6)
+    })
+    ctx.textAlign = 'left'
+  }
+  const tex = new THREE.CanvasTexture(canvas)
+  tex.colorSpace = THREE.SRGBColorSpace
+  return tex
+}
+
+function createRackPostTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas')
+  canvas.width = 64
+  canvas.height = 512
+  const ctx = canvas.getContext('2d')
+  if (ctx) {
+    ctx.fillStyle = '#ff6b00'
+    ctx.fillRect(0, 0, 64, 512)
+    ctx.fillStyle = '#1b1f27'
+    for (let y = 28; y < 488; y += 26) {
+      ctx.beginPath()
+      ctx.arc(32, y, 6, 0, Math.PI * 2)
+      ctx.fill()
+    }
+  }
+  const tex = new THREE.CanvasTexture(canvas)
+  tex.colorSpace = THREE.SRGBColorSpace
+  return tex
+}
+
 export function buildReceptionDesk(): THREE.Group {
   const group = new THREE.Group()
-  const bodyMat = flatMat(0x1c2028, 0.78, 0.1)
-  const topMat = flatMat(0x2a303b, 0.65, 0.15)
-  const orangeMat = flatMat(0xff6b00, 0.45, 0.15, 0xff6b00, 0.2)
-  const screenMat = flatMat(0x12151c, 0.3, 0.2, 0xff6b00, 0.25)
+  const bodyMat = flatMat(0x1f242e, 0.78, 0.12)
+  const topMat = flatMat(0x303746, 0.62, 0.18)
+  const orangeMat = flatMat(0xff6b00, 0.45, 0.18, 0xff6b00, 0.18)
+  const chassisMat = flatMat(0x171a22, 0.65, 0.3)
 
-  const base = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.05, 0.75), bodyMat)
-  base.position.set(0, 0.525, 0)
+  // Main counter + recessed toe kick
+  const toeKick = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.12, 0.62), chassisMat)
+  toeKick.position.set(0, 0.06, 0)
+  group.add(toeKick)
+
+  const base = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.94, 0.76), bodyMat)
+  base.position.set(0, 0.59, 0)
   group.add(base)
 
-  const counterTop = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.08, 0.85), topMat)
-  counterTop.position.set(0, 1.08, 0)
+  const counterTop = new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.08, 0.86), topMat)
+  counterTop.position.set(0, 1.09, 0)
   group.add(counterTop)
 
-  const strip = new THREE.Mesh(new THREE.BoxGeometry(2.12, 0.08, 0.04), orangeMat)
-  strip.position.set(0, 0.88, 0.38)
+  const strip = new THREE.Mesh(new THREE.BoxGeometry(2.18, 0.08, 0.04), orangeMat)
+  strip.position.set(0, 0.9, 0.39)
   group.add(strip)
 
-  const monitor = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.34, 0.04), screenMat)
-  monitor.position.set(0.35, 1.35, -0.05)
-  monitor.rotation.y = -0.25
-  group.add(monitor)
+  // Oriented check-in monitor facing the visitor (+Z, slightly angled)
+  const pcGroup = new THREE.Group()
+  pcGroup.position.set(0.32, 1.13, 0.02)
+  pcGroup.rotation.y = 0.28
 
-  const stand = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.16, 0.08), topMat)
-  stand.position.set(0.35, 1.16, -0.05)
-  group.add(stand)
+  const standBase = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.025, 0.2), chassisMat)
+  standBase.position.set(0, 0.012, -0.02)
+  pcGroup.add(standBase)
 
+  const standNeck = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.18, 0.05), chassisMat)
+  standNeck.position.set(0, 0.1, -0.04)
+  standNeck.rotation.x = -0.15
+  pcGroup.add(standNeck)
+
+  // Rear dark shell (distinct back side)
+  const monitorBack = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.38, 0.04), chassisMat)
+  monitorBack.position.set(0, 0.3, 0)
+  pcGroup.add(monitorBack)
+
+  // Front glowing check-in display (distinct front side facing +Z)
+  const screenTex = createScreenTexture('ACID-FIT CHECK-IN', [
+    'Bienvenue chez Noa Gaillard',
+    'BUT 3 Info · IUT Calais',
+    'Objectif : Stage Mars 2027',
+    'Statut : 7 zones ouvertes',
+  ])
+  const screenFace = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.58, 0.33),
+    new THREE.MeshBasicMaterial({ map: screenTex }),
+  )
+  screenFace.position.set(0, 0.3, 0.022)
+  pcGroup.add(screenFace)
+
+  // Keyboard & mouse in front of monitor (+Z side)
+  const keyboard = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.02, 0.14), topMat)
+  keyboard.position.set(-0.04, 0.012, 0.2)
+  pcGroup.add(keyboard)
+
+  const mouse = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.02, 0.09), orangeMat)
+  mouse.position.set(0.24, 0.012, 0.2)
+  pcGroup.add(mouse)
+
+  group.add(pcGroup)
   return tagStation(group, 'welcome')
 }
 
 export function buildSquatRack(): THREE.Group {
   const group = new THREE.Group()
+  const postTex = createRackPostTexture()
+  const postMat = new THREE.MeshStandardMaterial({
+    map: postTex,
+    roughness: 0.45,
+    metalness: 0.22,
+  })
   const orangeMat = flatMat(0xff6b00, 0.45, 0.25)
-  const steelMat = flatMat(0x242933, 0.55, 0.5)
-  const chromeMat = flatMat(0x9aa3b2, 0.3, 0.85)
-  const plateMat = flatMat(0x161920, 0.8, 0.15)
+  const steelMat = flatMat(0x2e3542, 0.52, 0.48)
+  const darkSteelMat = flatMat(0x1a1e26, 0.65, 0.35)
+  const chromeMat = flatMat(0xb2bac8, 0.26, 0.88)
+  const plateMat = flatMat(0x181c24, 0.78, 0.18)
 
-  // Base rails
+  // Base floor frame
   for (const z of [-0.62, 0.62]) {
-    const rail = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.09, 0.1), steelMat)
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.09, 0.1), steelMat)
     rail.position.set(0, 0.045, z)
     group.add(rail)
   }
+  const rearFloorBar = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.09, 1.34), steelMat)
+  rearFloorBar.position.set(-0.76, 0.045, 0)
+  group.add(rearFloorBar)
 
-  // 4 orange uprights
+  // 4 perforated orange uprights
   for (const x of [-0.65, 0.65]) {
     for (const z of [-0.6, 0.6]) {
-      const post = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2.25, 0.1), orangeMat)
-      post.position.set(x, 1.15, z)
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2.28, 0.1), postMat)
+      post.position.set(x, 1.16, z)
       group.add(post)
     }
   }
 
-  // Top crossbars
+  // Top frame + angled pull-up bar
   for (const z of [-0.6, 0.6]) {
     const bar = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.09, 0.09), steelMat)
-    bar.position.set(0, 2.26, z)
+    bar.position.set(0, 2.28, z)
     group.add(bar)
   }
   for (const x of [-0.65, 0.65]) {
     const sideBar = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 1.25), steelMat)
-    sideBar.position.set(x, 2.26, 0)
+    sideBar.position.set(x, 2.28, 0)
     group.add(sideBar)
   }
 
-  // Safety spotter arms
+  // Safety spotter bars
   for (const z of [-0.6, 0.6]) {
-    const spotter = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.06, 0.07), steelMat)
-    spotter.position.set(0, 0.85, z)
+    const spotter = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.06, 0.07), darkSteelMat)
+    spotter.position.set(0, 0.84, z)
     group.add(spotter)
   }
 
-  // Barbell + loaded low-poly plates (oriented along Z so facing corridor)
-  const barbell = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 2.35, 8), chromeMat)
+  // J-cups solidly attached to front uprights (x = 0.65) holding the barbell at x = 0.73, y = 1.46
+  for (const z of [-0.6, 0.6]) {
+    const jBack = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.18, 0.12), darkSteelMat)
+    jBack.position.set(0.69, 1.45, z)
+    group.add(jBack)
+
+    const jShelf = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.04, 0.12), darkSteelMat)
+    jShelf.position.set(0.75, 1.42, z)
+    group.add(jShelf)
+
+    const jLip = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.09, 0.12), orangeMat)
+    jLip.position.set(0.81, 1.46, z)
+    group.add(jLip)
+  }
+
+  // Barbell seated directly in the J-cup cradles (no floating!)
+  const barbell = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 2.38, 10), chromeMat)
   barbell.rotation.x = Math.PI / 2
-  barbell.position.set(0.32, 1.48, 0)
+  barbell.position.set(0.74, 1.465, 0)
   group.add(barbell)
 
+  // Loaded weight plates + orange locking collars on the barbell
   for (const side of [-1, 1]) {
+    const sleeveStop = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.04, 8), chromeMat)
+    sleeveStop.rotation.x = Math.PI / 2
+    sleeveStop.position.set(0.74, 1.465, side * 0.75)
+    group.add(sleeveStop)
+
     for (let i = 0; i < 3; i++) {
-      const radius = 0.24 - i * 0.025
-      const plate = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, 0.05, 10), plateMat)
+      const radius = 0.24 - i * 0.024
+      const plate = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, 0.048, 10), plateMat)
       plate.rotation.x = Math.PI / 2
-      plate.position.set(0.32, 1.48, side * (0.82 + i * 0.065))
+      plate.position.set(0.74, 1.465, side * (0.81 + i * 0.058))
       group.add(plate)
+    }
+
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.05, 8), orangeMat)
+    collar.rotation.x = Math.PI / 2
+    collar.position.set(0.74, 1.465, side * 0.99)
+    group.add(collar)
+  }
+
+  // Rear plate storage pegs with spare plates
+  for (const side of [-1, 1]) {
+    for (const pegY of [0.45, 0.98]) {
+      const peg = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.26, 8), chromeMat)
+      peg.rotation.x = Math.PI / 2
+      peg.position.set(-0.65, pegY, side * 0.74)
+      group.add(peg)
+
+      const sparePlate = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.05, 10), plateMat)
+      sparePlate.rotation.x = Math.PI / 2
+      sparePlate.position.set(-0.65, pegY, side * 0.72)
+      group.add(sparePlate)
     }
   }
 
@@ -120,54 +325,61 @@ export function buildSquatRack(): THREE.Group {
 
 export function buildLegPress(): THREE.Group {
   const group = new THREE.Group()
-  const orangeMat = flatMat(0xff6b00, 0.48, 0.22)
-  const steelMat = flatMat(0x232832, 0.55, 0.45)
-  const padMat = flatMat(0x161920, 0.88, 0.05)
-  const plateMat = flatMat(0x181c24, 0.8, 0.15)
+  const orangeMat = flatMat(0xff6b00, 0.46, 0.22)
+  const steelMat = flatMat(0x313846, 0.52, 0.45)
+  const padMat = flatMat(0x181c24, 0.88, 0.06)
+  const plateMat = flatMat(0x1a1e26, 0.78, 0.18)
+  const chromeMat = flatMat(0xb0b8c6, 0.28, 0.85)
 
-  // Base platform
-  const base = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.1, 1.2), steelMat)
+  const base = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.1, 1.24), steelMat)
   base.position.set(0, 0.05, 0)
   group.add(base)
 
-  // Angled twin guide rails (facing corridor -X)
-  for (const z of [-0.36, 0.36]) {
-    const rail = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.08, 0.08), orangeMat)
-    rail.position.set(-0.05, 0.92, z)
-    rail.rotation.z = -0.62
-    group.add(rail)
-  }
+  // Angled twin chrome guide rails + orange structural side beams
+  for (const z of [-0.38, 0.38]) {
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.09, 0.08), orangeMat)
+    beam.position.set(-0.08, 0.9, z)
+    beam.rotation.z = -0.62
+    group.add(beam)
 
-  // Back support posts
-  for (const z of [-0.36, 0.36]) {
-    const post = new THREE.Mesh(new THREE.BoxGeometry(0.09, 1.55, 0.09), steelMat)
-    post.position.set(-0.78, 0.8, z)
+    const guideRod = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1.75, 8), chromeMat)
+    guideRod.position.set(-0.08, 1.01, z * 0.75)
+    guideRod.rotation.z = Math.PI / 2 - 0.62
+    group.add(guideRod)
+
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.09, 1.56, 0.09), steelMat)
+    post.position.set(-0.82, 0.8, z)
     group.add(post)
   }
 
   // Seat & backrest pads
-  const seat = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.12, 0.62), padMat)
-  seat.position.set(0.52, 0.46, 0)
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.12, 0.62), padMat)
+  seat.position.set(0.54, 0.46, 0)
   seat.rotation.z = 0.2
   group.add(seat)
 
-  const backrest = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.12, 0.62), padMat)
-  backrest.position.set(0.86, 0.78, 0)
+  const backrest = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.12, 0.62), padMat)
+  backrest.position.set(0.88, 0.79, 0)
   backrest.rotation.z = 1.02
   group.add(backrest)
 
-  // Sled footplate
-  const footplate = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.72, 0.88), steelMat)
+  // Sled footplate with orange border
+  const footplate = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.74, 0.92), steelMat)
   footplate.position.set(-0.34, 1.12, 0)
   footplate.rotation.z = -0.62
   group.add(footplate)
 
-  // Loaded weight plates on sled
+  // Loaded weight horns + plates on sled
   for (const side of [-1, 1]) {
+    const horn = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.34, 8), chromeMat)
+    horn.rotation.x = Math.PI / 2
+    horn.position.set(-0.44, 1.18, side * 0.58)
+    group.add(horn)
+
     for (let i = 0; i < 2; i++) {
       const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.05, 10), plateMat)
       plate.rotation.x = Math.PI / 2
-      plate.position.set(-0.42, 1.18, side * (0.52 + i * 0.065))
+      plate.position.set(-0.44, 1.18, side * (0.52 + i * 0.068))
       group.add(plate)
     }
   }
@@ -178,129 +390,241 @@ export function buildLegPress(): THREE.Group {
 export function buildCableCrossover(): THREE.Group {
   const group = new THREE.Group()
   const orangeMat = flatMat(0xff6b00, 0.45, 0.25)
-  const steelMat = flatMat(0x242933, 0.55, 0.5)
-  const stackMat = flatMat(0x161920, 0.75, 0.2)
-  const cableMat = flatMat(0x9ca4b3, 0.35, 0.8)
+  const steelMat = flatMat(0x313846, 0.52, 0.48)
+  const stackMat = flatMat(0x161a22, 0.78, 0.2)
+  const chromeMat = flatMat(0xb6becb, 0.25, 0.88)
+  const cableMat = flatMat(0xd0d6e0, 0.35, 0.75)
 
-  // Two side towers along Z
-  for (const z of [-1.25, 1.25]) {
-    const towerFrame = new THREE.Mesh(new THREE.BoxGeometry(0.55, 2.35, 0.45), steelMat)
-    towerFrame.position.set(0, 1.175, z)
-    group.add(towerFrame)
+  // Two open cable towers at z = -1.35 and z = +1.35 (facing -X toward center of gym)
+  for (const side of [-1, 1]) {
+    const z = side * 1.35
 
-    const accent = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2.35, 0.1), orangeMat)
-    accent.position.set(0.25, 1.175, z)
-    group.add(accent)
+    // Base foot plate
+    const foot = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.08, 0.62), steelMat)
+    foot.position.set(0, 0.04, z)
+    group.add(foot)
 
-    // Weight stack plates
-    for (let i = 0; i < 7; i++) {
-      const brick = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.09, 0.26), stackMat)
-      brick.position.set(0, 0.25 + i * 0.12, z)
-      group.add(brick)
+    // 4 open frame uprights per tower (no solid box hiding the weights!)
+    for (const px of [-0.34, 0.34]) {
+      for (const pz of [-0.24, 0.24]) {
+        const post = new THREE.Mesh(
+          new THREE.BoxGeometry(0.075, 2.36, 0.075),
+          px < 0 ? orangeMat : steelMat,
+        )
+        post.position.set(px, 1.22, z + pz)
+        group.add(post)
+      }
     }
 
-    // Pulley cable & handle
-    const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.9, 5), cableMat)
-    cable.position.set(0.35, 1.75, z * 0.78)
-    cable.rotation.x = z > 0 ? 0.25 : -0.25
-    group.add(cable)
+    // Top cap frame of tower
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.09, 0.56), steelMat)
+    cap.position.set(0, 2.38, z)
+    group.add(cap)
 
-    const handle = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.16, 0.06), orangeMat)
-    handle.position.set(0.35, 1.28, z * 0.7)
-    group.add(handle)
+    // 2 vertical chrome guide rods inside open tower
+    for (const rz of [-0.11, 0.11]) {
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 2.22, 6), chromeMat)
+      rod.position.set(0.06, 1.2, z + rz)
+      group.add(rod)
+    }
+
+    // Visible weight stack bricks + orange selector pin
+    for (let i = 0; i < 8; i++) {
+      const brick = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.09, 0.34), stackMat)
+      brick.position.set(0.06, 0.22 + i * 0.125, z)
+      group.add(brick)
+    }
+    const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.12, 6), orangeMat)
+    pin.rotation.z = Math.PI / 2
+    pin.position.set(-0.12, 0.72, z)
+    group.add(pin)
+
+    // Adjustable pulley carriage on inner front column (facing -X)
+    const carriage = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.2, 0.14), orangeMat)
+    carriage.position.set(-0.36, 1.56, z - side * 0.22)
+    group.add(carriage)
+
+    // Circular pulley wheels (top & carriage)
+    const topPulley = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.04, 12), orangeMat)
+    topPulley.rotation.x = Math.PI / 2
+    topPulley.position.set(-0.32, 2.26, z - side * 0.16)
+    group.add(topPulley)
+
+    const midPulley = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.04, 12), steelMat)
+    midPulley.rotation.x = Math.PI / 2
+    midPulley.position.set(-0.44, 1.56, z - side * 0.22)
+    group.add(midPulley)
+
+    // Continuous cable: weight stack -> top pulley -> carriage -> hanging D-handle
+    const verticalCable = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.008, 0.008, 1.08, 6),
+      cableMat,
+    )
+    verticalCable.position.set(0.06, 1.72, z)
+    group.add(verticalCable)
+
+    const dropCable = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.7, 6), cableMat)
+    dropCable.position.set(-0.38, 1.91, z - side * 0.19)
+    group.add(dropCable)
+
+    const handleCord = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.34, 6), cableMat)
+    handleCord.position.set(-0.56, 1.44, z - side * 0.3)
+    handleCord.rotation.z = -0.58
+    group.add(handleCord)
+
+    // D-ring grip handle
+    const handleGrip = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.15, 6), orangeMat)
+    handleGrip.rotation.x = Math.PI / 2
+    handleGrip.position.set(-0.68, 1.32, z - side * 0.34)
+    group.add(handleGrip)
   }
 
-  // Top bridge beam
-  const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 2.75), orangeMat)
-  bridge.position.set(0, 2.32, 0)
-  group.add(bridge)
+  // Open top arch bridge connecting both towers + central pull-up bar
+  for (const bx of [-0.22, 0.22]) {
+    const bridgeRail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.11, 2.86), orangeMat)
+    bridgeRail.position.set(bx, 2.38, 0)
+    group.add(bridgeRail)
+  }
+  const pullupBar = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1.2, 8), chromeMat)
+  pullupBar.rotation.x = Math.PI / 2
+  pullupBar.position.set(-0.38, 2.32, 0)
+  group.add(pullupBar)
 
   return tagStation(group, 'frontend')
 }
 
 export function buildBenchAndFocusStation(): THREE.Group {
   const group = new THREE.Group()
-  const orangeMat = flatMat(0xff6b00, 0.48, 0.2)
-  const steelMat = flatMat(0x232832, 0.55, 0.45)
-  const padMat = flatMat(0x161920, 0.88, 0.05)
-  const chromeMat = flatMat(0xa3acb9, 0.3, 0.8)
+  const orangeMat = flatMat(0xff6b00, 0.46, 0.22)
+  const steelMat = flatMat(0x313846, 0.52, 0.48)
+  const padMat = flatMat(0x181c24, 0.88, 0.06)
+  const chromeMat = flatMat(0xb6becb, 0.26, 0.88)
 
-  // Flat bench frame + pad
-  const frame = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.09, 0.32), orangeMat)
-  frame.position.set(-0.2, 0.34, 0)
-  group.add(frame)
+  // Weight bench in front (x = +0.75, facing corridor +X)
+  const benchGroup = new THREE.Group()
+  benchGroup.position.set(0.72, 0, 0)
 
-  for (const x of [-0.72, 0.32]) {
-    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.34, 0.42), steelMat)
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.08, 0.24), orangeMat)
+  frame.position.set(0, 0.34, 0)
+  benchGroup.add(frame)
+
+  for (const x of [-0.52, 0.52]) {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.34, 0.46), steelMat)
     leg.position.set(x, 0.17, 0)
-    group.add(leg)
+    benchGroup.add(leg)
   }
 
-  const pad = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.11, 0.38), padMat)
-  pad.position.set(-0.2, 0.44, 0)
-  group.add(pad)
+  const seatPad = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.1, 0.34), padMat)
+  seatPad.position.set(0.36, 0.43, 0)
+  benchGroup.add(seatPad)
 
-  // Dumbbell rack behind bench
-  const rack = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.78, 1.7), steelMat)
-  rack.position.set(0.65, 0.39, 0)
-  group.add(rack)
+  const backPad = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.1, 0.36), padMat)
+  backPad.position.set(-0.26, 0.58, 0)
+  backPad.rotation.z = -0.35
+  benchGroup.add(backPad)
 
-  const rackAccent = new THREE.Mesh(new THREE.BoxGeometry(0.47, 0.06, 1.72), orangeMat)
-  rackAccent.position.set(0.65, 0.76, 0)
-  group.add(rackAccent)
+  group.add(benchGroup)
 
-  for (let i = 0; i < 4; i++) {
-    const z = -0.58 + i * 0.39
-    const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.32, 6), chromeMat)
-    bar.rotation.z = Math.PI / 2
-    bar.position.set(0.62, 0.88, z)
-    group.add(bar)
+  // Open 2-tier angled A-frame dumbbell rack behind bench (x = -0.78)
+  const rackGroup = new THREE.Group()
+  rackGroup.position.set(-0.78, 0, 0)
 
-    for (const side of [-1, 1]) {
-      const weight = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.07, 6), padMat)
-      weight.rotation.z = Math.PI / 2
-      weight.position.set(0.62 + side * 0.13, 0.88, z)
-      group.add(weight)
+  // Left & Right A-frame side legs
+  for (const z of [-1.05, 1.05]) {
+    const baseFoot = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.07, 0.08), steelMat)
+    baseFoot.position.set(0, 0.035, z)
+    rackGroup.add(baseFoot)
+
+    const frontLeg = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.94, 0.08), steelMat)
+    frontLeg.position.set(0.2, 0.48, z)
+    frontLeg.rotation.z = 0.22
+    rackGroup.add(frontLeg)
+
+    const backLeg = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.98, 0.08), steelMat)
+    backLeg.position.set(-0.22, 0.5, z)
+    backLeg.rotation.z = -0.14
+    rackGroup.add(backLeg)
+  }
+
+  // 2 angled dumbbell trays with orange front lip guards
+  const tiers: Array<{ y: number; x: number; headRadius: number }> = [
+    { y: 0.46, x: 0.08, headRadius: 0.085 },
+    { y: 0.88, x: -0.02, headRadius: 0.068 },
+  ]
+
+  for (const tier of tiers) {
+    const tray = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.04, 2.16), steelMat)
+    tray.position.set(tier.x, tier.y, 0)
+    tray.rotation.z = -0.18
+    rackGroup.add(tray)
+
+    const lip = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.07, 2.16), orangeMat)
+    lip.position.set(tier.x + 0.16, tier.y - 0.01, 0)
+    rackGroup.add(lip)
+
+    // 5 progressive hexagonal dumbbells resting properly along the tray (handle aligned along X)
+    for (let i = 0; i < 5; i++) {
+      const dz = -0.82 + i * 0.41
+      const r = tier.headRadius + i * 0.005
+      const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.28, 6), chromeMat)
+      handle.rotation.z = Math.PI / 2
+      handle.position.set(tier.x, tier.y + r + 0.015, dz)
+      rackGroup.add(handle)
+
+      for (const side of [-1, 1]) {
+        const hexHead = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.065, 6), padMat)
+        hexHead.rotation.z = Math.PI / 2
+        hexHead.position.set(tier.x + side * 0.12, tier.y + r + 0.015, dz)
+        rackGroup.add(hexHead)
+      }
     }
   }
 
+  group.add(rackGroup)
   return tagStation(group, 'ai')
 }
 
 export function buildCardioZone(): THREE.Group {
   const group = new THREE.Group()
-  const orangeMat = flatMat(0xff6b00, 0.45, 0.2)
-  const steelMat = flatMat(0x232832, 0.55, 0.45)
+  const orangeMat = flatMat(0xff6b00, 0.46, 0.2)
+  const steelMat = flatMat(0x2d3442, 0.52, 0.45)
   const beltMat = flatMat(0x14171d, 0.9, 0.05)
-  const screenMat = flatMat(0x161a22, 0.3, 0.2, 0xff6b00, 0.35)
 
-  for (const z of [-0.62, 0.62]) {
+  const displayTex = createScreenTexture('CARDIO · CI/CD', [
+    'PACE : 99.9% UPTIME',
+    'DOCKER · VITEST',
+    'GITHUB ACTIONS',
+  ])
+  const screenMat = new THREE.MeshBasicMaterial({ map: displayTex })
+
+  for (const z of [-1.05, 0, 1.05]) {
     const treadmill = new THREE.Group()
     treadmill.position.set(0, 0, z)
 
-    const deck = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.14, 0.78), steelMat)
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.14, 0.78), steelMat)
     deck.position.set(0, 0.07, 0)
     treadmill.add(deck)
 
-    const belt = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.02, 0.58), beltMat)
-    belt.position.set(0.1, 0.15, 0)
+    const belt = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.02, 0.56), beltMat)
+    belt.position.set(0.12, 0.15, 0)
     treadmill.add(belt)
 
     for (const side of [-0.36, 0.36]) {
-      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.18, 0.08), orangeMat)
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.075, 1.2, 0.075), orangeMat)
       rail.position.set(-0.76, 0.68, side)
       rail.rotation.z = -0.14
       treadmill.add(rail)
     }
 
-    const consoleBox = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.36, 0.76), steelMat)
-    consoleBox.position.set(-0.72, 1.24, 0)
+    const consoleBox = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.36, 0.74), steelMat)
+    consoleBox.position.set(-0.72, 1.25, 0)
     consoleBox.rotation.z = -0.35
     treadmill.add(consoleBox)
 
-    const display = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.22, 0.52), screenMat)
-    display.position.set(-0.6, 1.27, 0)
-    display.rotation.z = -0.35
+    const display = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.26), screenMat)
+    display.rotation.y = Math.PI / 2
+    display.rotation.x = 0
+    display.position.set(-0.59, 1.28, 0)
     treadmill.add(display)
 
     group.add(treadmill)
@@ -311,28 +635,64 @@ export function buildCardioZone(): THREE.Group {
 
 export function buildPrWall(): THREE.Group {
   const group = new THREE.Group()
-  const boardMat = flatMat(0x181c24, 0.75, 0.15)
-  const frameMat = flatMat(0xff6b00, 0.45, 0.2, 0xff6b00, 0.25)
-  const deskMat = flatMat(0x20252f, 0.7, 0.2)
+  const frameMat = flatMat(0x282f3c, 0.6, 0.25)
+  const orangeMat = flatMat(0xff6b00, 0.45, 0.2, 0xff6b00, 0.22)
+  const deskMat = flatMat(0x222732, 0.72, 0.18)
 
-  // Three sleek record panels mounted at the back
-  for (const x of [-2.05, 0, 2.05]) {
-    const panel = new THREE.Mesh(new THREE.BoxGeometry(1.75, 1.25, 0.08), boardMat)
-    panel.position.set(x, 1.55, 0)
-    group.add(panel)
+  const boards: Array<{ x: number; tex: THREE.CanvasTexture }> = [
+    {
+      x: -2.45,
+      tex: createPrBoardTexture('PR #1 · BACKEND & IA', [
+        { label: 'NaturSQL', metric: '203 tests' },
+        { label: 'PixelHub', metric: '4 moteurs BDD' },
+        { label: 'Noa Cockpit MCP', metric: '100/100' },
+        { label: 'Repo-Doctor', metric: '< 50 ms' },
+      ]),
+    },
+    {
+      x: 0,
+      tex: createPrBoardTexture('RECORDS & PROFIL', [
+        { label: 'Noa Gaillard', metric: 'BUT 3 Info' },
+        { label: 'IUT de Calais', metric: 'Bac+2 validé' },
+        { label: 'Stage fin études', metric: 'Mars 2027' },
+        { label: 'Études de cas', metric: '8 projets' },
+      ]),
+    },
+    {
+      x: 2.45,
+      tex: createPrBoardTexture('PR #2 · FULLSTACK & MOBILE', [
+        { label: 'Project206 SaaS', metric: '-80% montage' },
+        { label: 'FootNow', metric: '> 90% tests' },
+        { label: 'HeatTrainer', metric: 'React Native' },
+        { label: 'AstroPhoto', metric: 'FITS float64' },
+      ]),
+    },
+  ]
 
-    const topBar = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.06, 0.1), frameMat)
-    topBar.position.set(x, 2.18, 0.01)
-    group.add(topBar)
+  for (const board of boards) {
+    const backing = new THREE.Mesh(new THREE.BoxGeometry(2.15, 1.56, 0.08), frameMat)
+    backing.position.set(board.x, 1.72, 0)
+    group.add(backing)
+
+    const face = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.04, 1.46),
+      new THREE.MeshBasicMaterial({ map: board.tex }),
+    )
+    face.position.set(board.x, 1.72, 0.045)
+    group.add(face)
   }
 
   // Exit / CV counter below
-  const counter = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.92, 0.65), deskMat)
-  counter.position.set(0, 0.46, 0.85)
+  const counter = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.94, 0.72), deskMat)
+  counter.position.set(0, 0.47, 1.0)
   group.add(counter)
 
-  const counterAccent = new THREE.Mesh(new THREE.BoxGeometry(2.62, 0.05, 0.67), frameMat)
-  counterAccent.position.set(0, 0.93, 0.85)
+  const counterTop = new THREE.Mesh(new THREE.BoxGeometry(2.78, 0.06, 0.78), frameMat)
+  counterTop.position.set(0, 0.96, 1.0)
+  group.add(counterTop)
+
+  const counterAccent = new THREE.Mesh(new THREE.BoxGeometry(2.72, 0.06, 0.04), orangeMat)
+  counterAccent.position.set(0, 0.82, 1.37)
   group.add(counterAccent)
 
   return tagStation(group, 'pr-wall')
