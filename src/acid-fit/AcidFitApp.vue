@@ -102,9 +102,7 @@ onUnmounted(() => {
       >
         <p class="font-sans text-sm font-bold tracking-tight">
           <span class="text-[#ff6b00]">ACID</span><span class="text-[#f4f5f7]">-FIT</span>
-          <span class="ml-2 font-mono text-[11px] font-normal text-[#9ca4b4]">
-            Noa Gaillard
-          </span>
+          <span class="ml-2 font-mono text-[11px] font-normal text-[#9ca4b4]"> Noa Gaillard </span>
         </p>
       </div>
 
