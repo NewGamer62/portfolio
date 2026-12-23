@@ -14,7 +14,9 @@ describe('ContactView', () => {
     expect(hrefs).toContain('mailto:noagaillard0210@gmail.com')
     expect(hrefs).toContain('https://github.com/NewGamer62')
     expect(hrefs).toContain('https://www.linkedin.com/in/noa-gaillard-a7484132b/')
-    expect(hrefs).toContain('https://github.com/NewGamer62/CV-as-Code/blob/main/cv_fr.pdf')
+    expect(hrefs).toContain(
+      'https://github.com/NewGamer62/CV-as-Code/releases/latest/download/cv_fr.pdf',
+    )
   })
 
   it('copies email to clipboard and displays confirmation label', async () => {

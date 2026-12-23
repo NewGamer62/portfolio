@@ -8,7 +8,7 @@ export const profileEn: Partial<ProfileInfo> = {
   education: 'B.Sc. Computer Science (Year 3 / BUT 3) - IUT de Calais',
   availability: 'Final-year internship (14 to 16 weeks) starting March 2027',
   bio: '3rd-year Computer Science student (BUT 3) at IUT de Calais, focused on software engineering, distributed architectures and local AI integration (Ollama LLMs, Text-to-SQL, MCP servers). I build web apps, typed APIs and CLI tools with a strong focus on reliability, automated testing and continuous delivery.',
-  cvPdfUrl: 'https://github.com/NewGamer62/CV-as-Code/blob/main/cv_en.pdf',
+  cvPdfUrl: 'https://github.com/NewGamer62/CV-as-Code/releases/latest/download/cv_en.pdf',
 }
 
 export const projectsEn: Record<
