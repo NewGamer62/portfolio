@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Monitor } from 'lucide-vue-next'
+import { Info, Monitor } from 'lucide-vue-next'
 import { onMounted, onUnmounted, ref } from 'vue'
 import ControlsTutorialOverlay from '@/acid-fit/components/ControlsTutorialOverlay.vue'
 import ExitContactDrawer from '@/acid-fit/components/ExitContactDrawer.vue'
@@ -29,15 +29,23 @@ const {
 const prWallOpen = ref(false)
 const prWallProjectSlug = ref<string | null>(null)
 const contactOpen = ref(false)
+const mobileSheetOpen = ref(false)
 
 function openProject(slug: string): void {
+  mobileSheetOpen.value = false
   prWallProjectSlug.value = slug
   prWallOpen.value = true
 }
 
 function openPrWall(): void {
+  mobileSheetOpen.value = false
   prWallProjectSlug.value = null
   prWallOpen.value = true
+}
+
+function openContact(): void {
+  mobileSheetOpen.value = false
+  contactOpen.value = true
 }
 
 function redirectToIdePortfolio(): void {
@@ -48,6 +56,7 @@ function handleGlobalKeydown(event: KeyboardEvent): void {
   if (event.key === 'Escape') {
     prWallOpen.value = false
     contactOpen.value = false
+    mobileSheetOpen.value = false
     return
   }
 
@@ -95,26 +104,63 @@ onUnmounted(() => {
     />
 
     <header
-      class="pointer-events-none fixed inset-x-0 top-0 z-30 flex items-start justify-between gap-4 p-4"
+      class="pointer-events-none fixed inset-x-0 top-0 z-30 flex items-start justify-between gap-2 p-2.5 sm:gap-4 sm:p-4"
     >
       <div
-        class="pointer-events-auto rounded-lg border border-[#eef0f5]/10 bg-[#14161b]/90 px-3.5 py-2 backdrop-blur-sm"
+        class="pointer-events-auto shrink-0 rounded-lg border border-[#eef0f5]/10 bg-[#14161b]/90 px-3 py-1.5 backdrop-blur-sm sm:px-3.5 sm:py-2"
       >
-        <p class="font-sans text-sm font-bold tracking-tight">
+        <p class="font-sans text-xs font-bold tracking-tight sm:text-sm">
           <span class="text-[#ff6b00]">ACID</span><span class="text-[#f4f5f7]">-FIT</span>
-          <span class="ml-2 font-mono text-[11px] font-normal text-[#9ca4b4]"> Noa Gaillard </span>
+          <span
+            class="ml-1.5 font-mono text-[10px] font-normal text-[#9ca4b4] sm:ml-2 sm:text-[11px]"
+          >
+            Noa Gaillard
+          </span>
         </p>
       </div>
 
+      <!-- Mobile compact pill button to open station details in a bottom sheet -->
+      <button
+        type="button"
+        class="pointer-events-auto inline-flex min-w-0 items-center gap-1.5 rounded-lg border border-[#ff6b00]/60 bg-[#14161b]/92 px-3 py-1.5 text-xs font-medium text-[#f4f5f7] shadow-lg backdrop-blur-sm transition-colors hover:bg-[#1c2029] md:hidden"
+        @click="mobileSheetOpen = true"
+      >
+        <Info class="h-3.5 w-3.5 shrink-0 text-[#ff6b00]" />
+        <span class="truncate">Fiche · {{ activeStation.shortLabel }}</span>
+      </button>
+
+      <!-- Desktop floating station card -->
+      <div class="hidden md:block">
+        <StationHudPanel
+          :station="activeStation"
+          :expanded="hudVisible"
+          @toggle-expanded="hudVisible = !hudVisible"
+          @open-project="openProject"
+          @open-pr-wall="openPrWall"
+          @open-contact="openContact"
+        />
+      </div>
+    </header>
+
+    <!-- Mobile bottom sheet for station details -->
+    <div
+      v-if="mobileSheetOpen"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Détails de la station"
+      class="fixed inset-0 z-40 flex items-end bg-[#0b0d12]/70 backdrop-blur-xs md:hidden"
+      @click.self="mobileSheetOpen = false"
+    >
       <StationHudPanel
         :station="activeStation"
-        :expanded="hudVisible"
-        @toggle-expanded="hudVisible = !hudVisible"
+        :expanded="true"
+        :mobile-sheet="true"
+        @toggle-expanded="mobileSheetOpen = false"
         @open-project="openProject"
         @open-pr-wall="openPrWall"
-        @open-contact="contactOpen = true"
+        @open-contact="openContact"
       />
-    </header>
+    </div>
 
     <ControlsTutorialOverlay :visible="!hasMoved" :mode="navigationMode" />
 
@@ -125,8 +171,8 @@ onUnmounted(() => {
       leave-to-class="opacity-0 translate-y-2"
     >
       <div
-        v-if="lookingAtPc && !prWallOpen && !contactOpen"
-        class="pointer-events-none fixed inset-x-0 bottom-44 z-30 flex justify-center px-4"
+        v-if="lookingAtPc && !prWallOpen && !contactOpen && !mobileSheetOpen"
+        class="pointer-events-none fixed inset-x-0 bottom-32 z-30 flex justify-center px-4 sm:bottom-44"
       >
         <button
           type="button"
@@ -151,12 +197,12 @@ onUnmounted(() => {
       </div>
     </Transition>
 
-    <footer class="pointer-events-none fixed inset-x-0 bottom-0 z-30 p-3 sm:p-4">
+    <footer class="pointer-events-none fixed inset-x-0 bottom-0 z-30 p-2 sm:p-4">
       <GuideDialogBar
         :active-station="activeStation"
         @select-station="dashToStation"
         @open-pr-wall="openPrWall"
-        @open-contact="contactOpen = true"
+        @open-contact="openContact"
       />
     </footer>
 

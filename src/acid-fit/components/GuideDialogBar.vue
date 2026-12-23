@@ -17,19 +17,19 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <div class="mx-auto flex w-full max-w-4xl flex-col gap-2">
+  <div class="mx-auto flex w-full max-w-4xl flex-col gap-1.5 sm:gap-2">
     <!-- Character dialogue box (Noa) -->
     <section
       aria-label="Dialogue de Noa"
-      class="pointer-events-auto rounded-lg border border-[#eef0f5]/12 border-l-[3px] border-l-[#ff6b00] bg-[#14161b]/95 shadow-xl backdrop-blur-sm"
+      class="pointer-events-auto rounded-lg border border-[#eef0f5]/12 border-l-[3px] border-l-[#ff6b00] bg-[#14161b]/94 shadow-xl backdrop-blur-sm"
     >
-      <div class="flex items-start gap-3.5 px-4 py-3">
+      <div class="flex items-start gap-2.5 px-3 py-2 sm:gap-3.5 sm:px-4 sm:py-3">
         <!-- Stylized low-poly portrait badge of Noa -->
         <div
           aria-hidden="true"
-          class="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[#ff6b00]/80 bg-[#1e232e]"
+          class="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[#ff6b00]/80 bg-[#1e232e] sm:h-11 sm:w-11"
         >
-          <svg viewBox="0 0 48 48" class="h-11 w-11">
+          <svg viewBox="0 0 48 48" class="h-8 w-8 sm:h-11 sm:w-11">
             <path d="M8 48 C10 37 16 34 24 34 C32 34 38 37 40 48 Z" fill="#1b1e25" />
             <rect x="20" y="29" width="8" height="7" fill="#e5bea5" />
             <rect x="15" y="14" width="18" height="17" rx="4" fill="#e5bea5" />
@@ -56,14 +56,20 @@ const emit = defineEmits<{
         </div>
 
         <div class="min-w-0 flex-1">
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-semibold tracking-wide text-[#ff8533]">Noa</span>
-            <span class="font-mono text-[10px] uppercase tracking-wider text-[#8d96a8]">
+          <div class="flex items-center gap-1.5 sm:gap-2">
+            <span class="text-[11px] font-semibold tracking-wide text-[#ff8533] sm:text-xs">
+              Noa
+            </span>
+            <span
+              class="truncate font-mono text-[9px] uppercase tracking-wider text-[#8d96a8] sm:text-[10px]"
+            >
               Guide · {{ activeStation.machineName }}
             </span>
           </div>
 
-          <p class="mt-1 text-sm leading-relaxed text-[#eef0f5] sm:text-[15px]">
+          <p
+            class="mt-0.5 text-xs leading-snug text-[#eef0f5] sm:mt-1 sm:text-[15px] sm:leading-relaxed"
+          >
             « {{ activeStation.guidePrompt }} »
           </p>
         </div>
@@ -73,15 +79,15 @@ const emit = defineEmits<{
     <!-- Compact station navigation dock -->
     <nav
       aria-label="Navigation des stations Acid-Fit"
-      class="pointer-events-auto flex items-center justify-between gap-2 rounded-lg border border-[#eef0f5]/10 bg-[#14161b]/92 px-3 py-2 shadow-lg backdrop-blur-sm"
+      class="pointer-events-auto flex items-center justify-between gap-1.5 rounded-lg border border-[#eef0f5]/10 bg-[#14161b]/92 px-2 py-1.5 shadow-lg backdrop-blur-sm sm:gap-2 sm:px-3 sm:py-2"
     >
-      <div class="no-scrollbar flex items-center gap-1.5 overflow-x-auto">
+      <div class="no-scrollbar flex items-center gap-1 overflow-x-auto sm:gap-1.5">
         <button
           v-for="station in gymStations"
           :key="station.id"
           type="button"
           :aria-current="station.id === activeStation.id ? 'location' : undefined"
-          class="shrink-0 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors"
+          class="shrink-0 rounded-md px-2 py-1 text-[11px] font-medium transition-colors sm:px-2.5 sm:py-1.5 sm:text-xs"
           :class="
             station.id === activeStation.id
               ? 'bg-[#ff6b00] text-[#111318]'
