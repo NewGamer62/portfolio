@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ArrowLeft, ExternalLink, FileCode2, Github, X } from 'lucide-vue-next'
 import { computed, ref, watch } from 'vue'
-import { projects } from '@/data/projects'
-import { timelineEntries } from '@/data/timeline'
+import { useLocale } from '@/composables/useLocale'
+import { getProjects, getTimelineEntries } from '@/data/localized'
 import type { ProjectItem } from '@/types/portfolio'
 
 interface Props {
@@ -15,6 +15,10 @@ const props = defineProps<Props>()
 const emit = defineEmits<{
   close: []
 }>()
+
+const { locale, t } = useLocale()
+const localizedProjects = computed(() => getProjects(locale.value))
+const localizedTimeline = computed(() => getTimelineEntries(locale.value))
 
 const activeTab = ref<'projects' | 'timeline'>('projects')
 const selectedSlug = ref<string | null>(props.initialProjectSlug)
@@ -33,7 +37,7 @@ watch(
 
 const selectedProject = computed<ProjectItem | null>(() => {
   if (!selectedSlug.value) return null
-  return projects.find((p) => p.slug === selectedSlug.value) ?? null
+  return localizedProjects.value.find((p) => p.slug === selectedSlug.value) ?? null
 })
 </script>
 
@@ -62,7 +66,8 @@ const selectedProject = computed<ProjectItem | null>(() => {
               "
               @click="activeTab = 'projects'"
             >
-              Mur des PR ({{ projects.length }} projets)
+              {{ t('Mur des PR', 'PR Wall') }} ({{ localizedProjects.length }}
+              {{ t('projets', 'projects') }})
             </button>
             <button
               type="button"
@@ -79,7 +84,7 @@ const selectedProject = computed<ProjectItem | null>(() => {
                 }
               "
             >
-              Parcours & Formation
+              {{ t('Parcours & Formation', 'Background & Education') }}
             </button>
           </div>
 
@@ -102,7 +107,7 @@ const selectedProject = computed<ProjectItem | null>(() => {
                 @click="selectedSlug = null"
               >
                 <ArrowLeft class="h-3.5 w-3.5" />
-                Retour à tous les projets
+                {{ t('Retour à tous les projets', 'Back to all projects') }}
               </button>
 
               <div>
@@ -122,14 +127,16 @@ const selectedProject = computed<ProjectItem | null>(() => {
               >
                 <p>{{ selectedProject.summary }}</p>
                 <p class="mt-3 text-xs leading-relaxed text-[#a6aebf]">
-                  <span class="font-semibold text-[#f4f5f7]">Architecture :</span>
+                  <span class="font-semibold text-[#f4f5f7]">{{
+                    t('Architecture :', 'Architecture:')
+                  }}</span>
                   {{ selectedProject.architecture }}
                 </p>
               </div>
 
               <div>
                 <p class="font-mono text-[11px] uppercase tracking-wider text-[#8d96a8]">
-                  Points techniques clés
+                  {{ t('Points techniques clés', 'Key technical highlights') }}
                 </p>
                 <ul class="mt-2 space-y-1.5 text-xs leading-relaxed text-[#cfd5e2]">
                   <li
@@ -162,7 +169,7 @@ const selectedProject = computed<ProjectItem | null>(() => {
                   class="inline-flex items-center gap-1.5 rounded-md bg-[#ff6b00] px-3 py-1.5 text-xs font-medium text-[#111318] transition-colors hover:bg-[#ff8533]"
                 >
                   <Github class="h-3.5 w-3.5" />
-                  Code source GitHub
+                  {{ t('Code source GitHub', 'GitHub source') }}
                 </a>
                 <a
                   v-if="selectedProject.liveUrl"
@@ -172,7 +179,7 @@ const selectedProject = computed<ProjectItem | null>(() => {
                   class="inline-flex items-center gap-1.5 rounded-md border border-[#eef0f5]/15 px-3 py-1.5 text-xs font-medium text-[#f4f5f7] hover:bg-[#eef0f5]/8"
                 >
                   <ExternalLink class="h-3.5 w-3.5" />
-                  Démo en ligne
+                  {{ t('Démo en ligne', 'Live demo') }}
                 </a>
                 <a
                   v-if="selectedProject.docsUrl"
@@ -182,14 +189,14 @@ const selectedProject = computed<ProjectItem | null>(() => {
                   class="inline-flex items-center gap-1.5 rounded-md border border-[#eef0f5]/15 px-3 py-1.5 text-xs font-medium text-[#f4f5f7] hover:bg-[#eef0f5]/8"
                 >
                   <FileCode2 class="h-3.5 w-3.5" />
-                  Documentation
+                  {{ t('Documentation', 'Documentation') }}
                 </a>
               </div>
             </div>
 
             <div v-else class="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <button
-                v-for="project in projects"
+                v-for="project in localizedProjects"
                 :key="project.id"
                 type="button"
                 class="flex flex-col justify-between rounded-md border border-[#eef0f5]/10 bg-[#191d25] p-3.5 text-left transition-colors hover:border-[#ff6b00]/60 hover:bg-[#1f242e]"
@@ -220,7 +227,7 @@ const selectedProject = computed<ProjectItem | null>(() => {
 
           <div v-else class="space-y-3">
             <article
-              v-for="entry in timelineEntries"
+              v-for="entry in localizedTimeline"
               :key="entry.id"
               class="rounded-md border border-[#eef0f5]/10 border-l-2 border-l-[#ff6b00] bg-[#191d25] p-4"
             >

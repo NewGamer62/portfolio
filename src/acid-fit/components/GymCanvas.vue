@@ -1,15 +1,17 @@
 <script setup lang="ts">
 import * as THREE from 'three'
-import { onMounted, onUnmounted, ref } from 'vue'
+import { onMounted, onUnmounted, ref, watch } from 'vue'
 import { gymStations } from '@/acid-fit/data/gymStations'
 import { createGymScene, type GymSceneHandle } from '@/acid-fit/engine/createGymScene'
 import type { CameraState, GymStationId, NavigationMode } from '@/acid-fit/types/gym'
+import type { Locale } from '@/composables/useLocale'
 
 interface Props {
   cameraState: CameraState
   activeStationId: GymStationId
   navigationMode: NavigationMode
   isWalking: boolean
+  locale: Locale
   stepFrame: (dt: number) => void
 }
 
@@ -188,12 +190,19 @@ onMounted(() => {
       0.08,
       65,
     )
-    gymScene = createGymScene()
+    gymScene = createGymScene(props.locale)
     rafId = window.requestAnimationFrame(animate)
   } catch {
     webglUnavailable.value = true
   }
 })
+
+watch(
+  () => props.locale,
+  (nextLocale) => {
+    gymScene?.setLocale(nextLocale)
+  },
+)
 
 onUnmounted(() => {
   window.removeEventListener('keydown', handleKeyDown)

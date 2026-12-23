@@ -2,8 +2,9 @@
 import { ArrowRight, Download } from 'lucide-vue-next'
 import { computed } from 'vue'
 import LinkedText from '@/components/ide/LinkedText.vue'
-import { profile } from '@/data/profile'
-import { projects } from '@/data/projects'
+import { useLocale } from '@/composables/useLocale'
+import { categoryLabelEnMap, categoryLabelFrMap } from '@/data/i18n/en'
+import { getProfile, getProjects } from '@/data/localized'
 import type { IdeFileId } from '@/types/ide'
 import type { ProjectCategory } from '@/types/portfolio'
 import { calculateAge } from '@/utils/age'
@@ -12,16 +13,17 @@ const emit = defineEmits<{
   openFile: [fileId: IdeFileId]
 }>()
 
-const age = computed(() => calculateAge(profile.birthDate))
-const featuredHighlights = computed(() => projects.filter((p) => p.featured).slice(0, 4))
+const { locale, t } = useLocale()
+const currentProfile = computed(() => getProfile(locale.value))
+const age = computed(() => calculateAge(currentProfile.value.birthDate))
+const featuredHighlights = computed(() =>
+  getProjects(locale.value)
+    .filter((p) => p.featured)
+    .slice(0, 4),
+)
 
-const CATEGORY_LABELS: Record<ProjectCategory, string> = {
-  ia: 'IA',
-  backend: 'Backend',
-  fullstack: 'Fullstack',
-  mobile: 'Mobile',
-  tooling: 'Tooling',
-  frontend: 'Frontend',
+function categoryLabel(cat: ProjectCategory): string {
+  return locale.value === 'en' ? (categoryLabelEnMap[cat] ?? cat) : (categoryLabelFrMap[cat] ?? cat)
 }
 </script>
 
@@ -31,26 +33,28 @@ const CATEGORY_LABELS: Record<ProjectCategory, string> = {
       <div class="flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-xs text-ink-secondary">
         <span class="inline-flex items-center gap-2 text-ink">
           <span class="h-1.5 w-1.5 rounded-full bg-positive" aria-hidden="true"></span>
-          <span>{{ profile.availability }}</span>
+          <span>{{ currentProfile.availability }}</span>
         </span>
         <span class="text-ink-muted">·</span>
-        <span class="tabular-nums text-ink-muted">{{ profile.location }} · {{ age }} ans</span>
+        <span class="tabular-nums text-ink-muted">
+          {{ currentProfile.location }} · {{ age }} {{ t('ans', 'y/o') }}
+        </span>
       </div>
 
       <div class="space-y-2">
         <h1 class="text-4xl font-medium tracking-[-0.025em] text-ink sm:text-5xl">
-          {{ profile.name }}
+          {{ currentProfile.name }}
         </h1>
         <p class="text-lg font-normal text-ink-secondary">
-          {{ profile.role }}
+          {{ currentProfile.role }}
         </p>
         <p class="text-sm text-ink-muted">
-          {{ profile.education }}
+          {{ currentProfile.education }}
         </p>
       </div>
 
       <p class="max-w-2xl text-[15px] leading-relaxed text-ink-secondary">
-        {{ profile.bio }}
+        {{ currentProfile.bio }}
       </p>
 
       <div class="flex flex-wrap items-center gap-3 pt-1">
@@ -59,18 +63,18 @@ const CATEGORY_LABELS: Record<ProjectCategory, string> = {
           class="btn-primary-highlight unslop-ease inline-flex h-11 items-center gap-2 rounded-lg bg-btn-primary px-5 text-sm font-medium text-btn-primary-ink transition-colors hover:bg-btn-primary-hover focus-visible:outline-2 focus-visible:outline-accent"
           @click="emit('openFile', 'projects')"
         >
-          <span>Explorer les projets</span>
+          <span>{{ t('Explorer les projets', 'Explore projects') }}</span>
           <ArrowRight class="h-4 w-4" :stroke-width="1.5" />
         </button>
 
         <a
-          :href="profile.cvPdfUrl"
+          :href="currentProfile.cvPdfUrl"
           target="_blank"
           rel="noopener noreferrer"
           class="unslop-ease inline-flex h-11 items-center gap-2 rounded-lg border border-hairline bg-raised px-5 text-sm font-medium text-ink transition-colors hover:border-border-hover hover:bg-raised-hover focus-visible:outline-2 focus-visible:outline-accent"
         >
           <Download class="h-4 w-4 text-ink-secondary" :stroke-width="1.5" />
-          <span>Télécharger le CV (PDF)</span>
+          <span>{{ t('Télécharger le CV (PDF)', 'Download Resume (PDF)') }}</span>
         </a>
 
         <button
@@ -78,25 +82,32 @@ const CATEGORY_LABELS: Record<ProjectCategory, string> = {
           class="unslop-ease px-2 py-2 text-sm text-ink-secondary underline-offset-4 transition-colors hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-accent"
           @click="emit('openFile', 'contact')"
         >
-          Contacter
+          {{ t('Contacter', 'Contact') }}
         </button>
       </div>
     </header>
 
-    <section aria-label="Repères techniques" class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+    <section
+      :aria-label="t('Repères techniques', 'Key metrics')"
+      class="grid grid-cols-2 gap-3 sm:grid-cols-4"
+    >
       <div class="surface-card rounded-xl border border-hairline bg-card p-4">
         <div class="font-mono text-2xl font-medium tabular-nums text-ink">8</div>
-        <div class="mt-1.5 text-xs text-ink-muted">Études de cas phares</div>
+        <div class="mt-1.5 text-xs text-ink-muted">
+          {{ t('Études de cas phares', 'Flagship case studies') }}
+        </div>
       </div>
       <div class="surface-card rounded-xl border border-hairline bg-card p-4">
         <div class="font-mono text-2xl font-medium tabular-nums text-ink">5</div>
-        <div class="mt-1.5 text-xs text-ink-muted">Pôles techniques</div>
+        <div class="mt-1.5 text-xs text-ink-muted">
+          {{ t('Pôles techniques', 'Engineering domains') }}
+        </div>
       </div>
       <div class="surface-card rounded-xl border border-hairline bg-card p-4">
         <div class="font-mono text-2xl font-medium tabular-nums text-ink">203</div>
         <div class="mt-1.5 text-xs text-ink-muted">
           <LinkedText
-            text="Tests pytest sur NaturSQL"
+            :text="t('Tests pytest sur NaturSQL', 'Pytest tests on NaturSQL')"
             @open-project="(slug) => emit('openFile', `project:${slug}`)"
           />
         </div>
@@ -105,7 +116,7 @@ const CATEGORY_LABELS: Record<ProjectCategory, string> = {
         <div class="font-mono text-2xl font-medium tabular-nums text-accent">&gt; 90%</div>
         <div class="mt-1.5 text-xs text-ink-muted">
           <LinkedText
-            text="Couverture Vitest sur FootNow"
+            :text="t('Couverture Vitest sur FootNow', 'Vitest coverage on FootNow')"
             @open-project="(slug) => emit('openFile', `project:${slug}`)"
           />
         </div>
@@ -114,13 +125,15 @@ const CATEGORY_LABELS: Record<ProjectCategory, string> = {
 
     <section class="space-y-4">
       <div class="flex items-center justify-between">
-        <h2 class="text-base font-medium text-ink">Sélection de projets phares</h2>
+        <h2 class="text-base font-medium text-ink">
+          {{ t('Sélection de projets phares', 'Featured projects') }}
+        </h2>
         <button
           type="button"
           class="unslop-ease font-mono text-xs text-ink-secondary underline-offset-4 transition-colors hover:text-ink hover:underline"
           @click="emit('openFile', 'projects')"
         >
-          Tout voir
+          {{ t('Tout voir', 'View all') }}
         </button>
       </div>
 
@@ -133,7 +146,7 @@ const CATEGORY_LABELS: Record<ProjectCategory, string> = {
           @click="emit('openFile', `project:${project.slug}`)"
         >
           <div class="flex items-center justify-between gap-2 font-mono text-xs">
-            <span class="text-accent">{{ CATEGORY_LABELS[project.category] }}</span>
+            <span class="text-accent">{{ categoryLabel(project.category) }}</span>
             <span class="tabular-nums text-ink-muted">{{ project.year }}</span>
           </div>
           <h3 class="mt-2.5 text-base font-medium text-ink">

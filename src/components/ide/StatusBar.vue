@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { GitBranch } from 'lucide-vue-next'
+import { useLocale } from '@/composables/useLocale'
 import { profile } from '@/data/profile'
 import { projects } from '@/data/projects'
+
+const { t } = useLocale()
 </script>
 
 <template>
@@ -16,12 +19,12 @@ import { projects } from '@/data/projects'
 
       <span class="inline-flex items-center gap-2 text-ink-secondary">
         <span class="h-1.5 w-1.5 rounded-full bg-positive" aria-hidden="true"></span>
-        <span>Stage Mars 2027 (14-16 sem.)</span>
+        <span>{{ t('Stage Mars 2027 (14-16 sem.)', 'March 2027 Internship (14-16 wks)') }}</span>
       </span>
     </div>
 
     <div class="hidden items-center gap-4 tabular-nums sm:flex">
-      <span>{{ projects.length }} projets</span>
+      <span>{{ projects.length }} {{ t('projets', 'projects') }}</span>
       <span>Vue 3 · TypeScript</span>
       <a
         :href="profile.githubUrl"

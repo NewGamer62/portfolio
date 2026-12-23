@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { NavigationMode } from '@/acid-fit/types/gym'
+import { useLocale } from '@/composables/useLocale'
 
 interface Props {
   visible: boolean
@@ -7,6 +8,8 @@ interface Props {
 }
 
 defineProps<Props>()
+
+const { isEn, t } = useLocale()
 </script>
 
 <template>
@@ -27,13 +30,13 @@ defineProps<Props>()
           <kbd
             class="flex h-12 w-12 items-center justify-center rounded-lg border border-white/45 bg-white/10 font-mono text-base font-medium text-white backdrop-blur-[2px]"
           >
-            Z
+            {{ isEn ? 'W' : 'Z' }}
           </kbd>
           <span />
           <kbd
             class="flex h-12 w-12 items-center justify-center rounded-lg border border-white/45 bg-white/10 font-mono text-base font-medium text-white backdrop-blur-[2px]"
           >
-            Q
+            {{ isEn ? 'A' : 'Q' }}
           </kbd>
           <kbd
             class="flex h-12 w-12 items-center justify-center rounded-lg border border-white/45 bg-white/10 font-mono text-base font-medium text-white backdrop-blur-[2px]"
@@ -47,7 +50,12 @@ defineProps<Props>()
           </kbd>
         </div>
         <p class="font-mono text-xs tracking-wide text-white/80">
-          Déplacement · Glisser pour regarder · Clic sur une machine
+          {{
+            t(
+              'Déplacement · Glisser pour regarder · Clic sur une machine',
+              'Move · Drag to look around · Click any machine',
+            )
+          }}
         </p>
       </div>
 
@@ -56,7 +64,12 @@ defineProps<Props>()
         class="zqsd-breathe rounded-lg border border-white/30 bg-[#14161b]/55 px-4 py-2.5 text-center backdrop-blur-[2px]"
       >
         <p class="text-xs font-medium text-white/90">
-          Touchez un repère orange au sol ou une station ci-dessous
+          {{
+            t(
+              'Touchez un repère orange au sol ou une station ci-dessous',
+              'Tap an orange floor ring or pick a station below',
+            )
+          }}
         </p>
       </div>
     </div>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Monitor } from 'lucide-vue-next'
-import { onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import ControlsTutorialOverlay from '@/acid-fit/components/ControlsTutorialOverlay.vue'
 import ExitContactDrawer from '@/acid-fit/components/ExitContactDrawer.vue'
 import GuideDialogBar from '@/acid-fit/components/GuideDialogBar.vue'
@@ -8,6 +8,10 @@ import GymCanvas from '@/acid-fit/components/GymCanvas.vue'
 import PrWallModal from '@/acid-fit/components/PrWallModal.vue'
 import StationHudPanel from '@/acid-fit/components/StationHudPanel.vue'
 import { useGymController } from '@/acid-fit/composables/useGymController'
+import { useLocale } from '@/composables/useLocale'
+import { getGymStations } from '@/data/localized'
+
+const { locale, toggleLocale, t } = useLocale()
 
 const {
   camera,
@@ -25,6 +29,11 @@ const {
   step,
   setNavigationMode,
 } = useGymController('desktop')
+
+const localizedActiveStation = computed(() => {
+  const list = getGymStations(locale.value)
+  return list.find((s) => s.id === activeStationId.value) ?? activeStation.value
+})
 
 const prWallOpen = ref(false)
 const prWallProjectSlug = ref<string | null>(null)
@@ -96,6 +105,7 @@ onUnmounted(() => {
       :active-station-id="activeStationId"
       :navigation-mode="navigationMode"
       :is-walking="isWalking"
+      :locale="locale"
       :step-frame="step"
       @dash-station="dashToStation"
       @rotate="rotateBy"
@@ -106,23 +116,35 @@ onUnmounted(() => {
     <header
       class="pointer-events-none fixed inset-x-0 top-0 z-30 flex items-start justify-between gap-2 p-2.5 sm:gap-4 sm:p-4"
     >
-      <div
-        class="pointer-events-auto shrink-0 rounded-lg border border-[#eef0f5]/10 bg-[#14161b]/90 px-3 py-1.5 backdrop-blur-sm sm:px-3.5 sm:py-2"
-      >
-        <p class="font-sans text-xs font-bold tracking-tight sm:text-sm">
-          <span class="text-[#ff6b00]">ACID</span><span class="text-[#f4f5f7]">-FIT</span>
-          <span
-            class="ml-1.5 font-mono text-[10px] font-normal text-[#9ca4b4] sm:ml-2 sm:text-[11px]"
-          >
-            Noa Gaillard
-          </span>
-        </p>
+      <div class="pointer-events-auto flex shrink-0 items-center gap-2">
+        <div
+          class="rounded-lg border border-[#eef0f5]/10 bg-[#14161b]/90 px-3 py-1.5 backdrop-blur-sm sm:px-3.5 sm:py-2"
+        >
+          <p class="font-sans text-xs font-bold tracking-tight sm:text-sm">
+            <span class="text-[#ff6b00]">ACID</span><span class="text-[#f4f5f7]">-FIT</span>
+            <span
+              class="ml-1.5 font-mono text-[10px] font-normal text-[#9ca4b4] sm:ml-2 sm:text-[11px]"
+            >
+              Noa Gaillard
+            </span>
+          </p>
+        </div>
+
+        <button
+          type="button"
+          :aria-label="t('Passer en anglais', 'Switch to French')"
+          :title="t('Switch to English', 'Passer en français')"
+          class="rounded-lg border border-[#eef0f5]/12 bg-[#14161b]/90 px-2.5 py-1.5 font-mono text-[11px] font-semibold text-[#e4e7ee] backdrop-blur-sm transition-colors hover:border-[#ff6b00]/60 hover:text-[#ff8533] sm:py-2"
+          @click="toggleLocale"
+        >
+          {{ locale === 'fr' ? 'EN' : 'FR' }}
+        </button>
       </div>
 
       <!-- Desktop floating station card -->
       <div class="hidden md:block">
         <StationHudPanel
-          :station="activeStation"
+          :station="localizedActiveStation"
           :expanded="hudVisible"
           @toggle-expanded="hudVisible = !hudVisible"
           @open-project="openProject"
@@ -138,12 +160,12 @@ onUnmounted(() => {
         v-if="mobileSheetOpen"
         role="dialog"
         aria-modal="true"
-        aria-label="Détails de la station"
+        :aria-label="t('Détails de la station', 'Station details')"
         class="fixed inset-0 z-40 flex items-end bg-[#0b0d12]/70 backdrop-blur-xs md:hidden"
         @click.self="mobileSheetOpen = false"
       >
         <StationHudPanel
-          :station="activeStation"
+          :station="localizedActiveStation"
           :expanded="true"
           :mobile-sheet="true"
           @toggle-expanded="mobileSheetOpen = false"
@@ -179,10 +201,10 @@ onUnmounted(() => {
           <span>
             <span class="flex items-center gap-1.5 text-xs font-semibold text-[#f4f5f7]">
               <Monitor class="h-3.5 w-3.5 text-[#ff6b00]" />
-              Ouvrir le portfolio IDE IA
+              {{ t('Ouvrir le portfolio IDE IA', 'Open AI IDE portfolio') }}
             </span>
             <span class="block text-[11px] text-[#9ca4b4]">
-              Redirection vers la version classique
+              {{ t('Redirection vers la version classique', 'Redirects to the classic version') }}
             </span>
           </span>
         </button>
@@ -191,7 +213,7 @@ onUnmounted(() => {
 
     <footer class="pointer-events-none fixed inset-x-0 bottom-0 z-30 p-2 sm:p-4">
       <GuideDialogBar
-        :active-station="activeStation"
+        :active-station="localizedActiveStation"
         @select-station="dashToStation"
         @open-station-details="mobileSheetOpen = true"
         @open-pr-wall="openPrWall"

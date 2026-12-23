@@ -15,8 +15,9 @@ import TimelineView from '@/components/views/TimelineView.vue'
 import { useAgentPanel } from '@/composables/useAgentPanel'
 import { useCommandPalette } from '@/composables/useCommandPalette'
 import { useIdeWorkspace } from '@/composables/useIdeWorkspace'
+import { useLocale } from '@/composables/useLocale'
 import { useTheme } from '@/composables/useTheme'
-import { projects } from '@/data/projects'
+import { getProjects } from '@/data/localized'
 import type { CommandItem, IdeFileId } from '@/types/ide'
 
 const {
@@ -51,6 +52,7 @@ const {
 } = useAgentPanel()
 
 const { theme, toggleTheme } = useTheme()
+const { locale } = useLocale()
 
 const agentPanelOpen = ref(true)
 const mobileSidebarOpen = ref(false)
@@ -64,7 +66,7 @@ const isAgentToggleActive = computed(() =>
 const activeProject = computed(() => {
   if (!activeTabId.value.startsWith('project:')) return null
   const slug = activeTabId.value.slice('project:'.length)
-  return projects.find((project) => project.slug === slug) ?? null
+  return getProjects(locale.value).find((project) => project.slug === slug) ?? null
 })
 
 function handleResize(): void {

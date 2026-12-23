@@ -1,5 +1,11 @@
 import * as THREE from 'three'
 import type { GymStationId } from '@/acid-fit/types/gym'
+import type { Locale } from '@/composables/useLocale'
+
+export interface LocalizableMachineHandle {
+  group: THREE.Group
+  setLocale: (locale: Locale) => void
+}
 
 function flatMat(
   color: number,
@@ -141,7 +147,7 @@ function createRackPostTexture(): THREE.CanvasTexture {
   return tex
 }
 
-export function buildReceptionDesk(): THREE.Group {
+export function buildReceptionDesk(initialLocale: Locale = 'fr'): LocalizableMachineHandle {
   const group = new THREE.Group()
   const bodyMat = flatMat(0x1f242e, 0.78, 0.12)
   const topMat = flatMat(0x303746, 0.62, 0.18)
@@ -184,17 +190,27 @@ export function buildReceptionDesk(): THREE.Group {
   monitorBack.position.set(0, 0.3, 0)
   pcGroup.add(monitorBack)
 
-  // Front glowing check-in display (distinct front side facing +Z)
-  const screenTex = createScreenTexture('ACID-FIT CHECK-IN', [
-    'Portfolio IDE IA disponible',
-    'Appuyer sur [E] pour y accéder',
-    'Noa Gaillard · BUT 3 Info',
-    'Objectif : Stage Mars 2027',
-  ])
-  const screenFace = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.58, 0.33),
-    new THREE.MeshBasicMaterial({ map: screenTex }),
-  )
+  function buildReceptionTex(loc: Locale): THREE.CanvasTexture {
+    return createScreenTexture(
+      'ACID-FIT CHECK-IN',
+      loc === 'en'
+        ? [
+            'AI IDE Portfolio available',
+            'Press [E] to switch',
+            'Noa Gaillard · CS Year 3',
+            'Target: March 2027 Internship',
+          ]
+        : [
+            'Portfolio IDE IA disponible',
+            'Appuyer sur [E] pour y accéder',
+            'Noa Gaillard · BUT 3 Info',
+            'Objectif : Stage Mars 2027',
+          ],
+    )
+  }
+
+  const screenMat = new THREE.MeshBasicMaterial({ map: buildReceptionTex(initialLocale) })
+  const screenFace = new THREE.Mesh(new THREE.PlaneGeometry(0.58, 0.33), screenMat)
   screenFace.position.set(0, 0.3, 0.022)
   pcGroup.add(screenFace)
 
@@ -208,7 +224,15 @@ export function buildReceptionDesk(): THREE.Group {
   pcGroup.add(mouse)
 
   group.add(pcGroup)
-  return tagStation(group, 'welcome')
+
+  function setLocale(loc: Locale): void {
+    const oldMap = screenMat.map
+    screenMat.map = buildReceptionTex(loc)
+    screenMat.needsUpdate = true
+    oldMap?.dispose()
+  }
+
+  return { group: tagStation(group, 'welcome'), setLocale }
 }
 
 export function buildSquatRack(): THREE.Group {
@@ -387,13 +411,43 @@ export function buildLegPress(): THREE.Group {
   return tagStation(group, 'databases')
 }
 
-export function buildCableCrossover(): THREE.Group {
+export interface AnimatedMachineHandle {
+  group: THREE.Group
+  update: (elapsed: number) => void
+}
+
+function createBeltTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas')
+  canvas.width = 128
+  canvas.height = 128
+  const ctx = canvas.getContext('2d')
+  if (ctx) {
+    ctx.fillStyle = '#14171d'
+    ctx.fillRect(0, 0, 128, 128)
+    ctx.fillStyle = '#1f242f'
+    for (let x = 0; x < 128; x += 32) {
+      ctx.fillRect(x, 0, 8, 128)
+    }
+    ctx.fillStyle = '#ff6b00'
+    ctx.fillRect(16, 58, 14, 12)
+  }
+  const tex = new THREE.CanvasTexture(canvas)
+  tex.wrapS = THREE.RepeatWrapping
+  tex.wrapT = THREE.RepeatWrapping
+  tex.repeat.set(3, 1)
+  return tex
+}
+
+export function buildCableCrossover(): AnimatedMachineHandle {
   const group = new THREE.Group()
   const orangeMat = flatMat(0xff6b00, 0.45, 0.25)
   const steelMat = flatMat(0x313846, 0.52, 0.48)
   const stackMat = flatMat(0x161a22, 0.78, 0.2)
   const chromeMat = flatMat(0xb6becb, 0.25, 0.88)
   const cableMat = flatMat(0xd0d6e0, 0.35, 0.75)
+
+  const animatedHandles: Array<{ grip: THREE.Mesh; baseY: number; phase: number }> = []
+  const animatedPulleys: THREE.Mesh[] = []
 
   // Two open cable towers at z = -1.35 and z = +1.35 (facing -X toward center of gym)
   for (const side of [-1, 1]) {
@@ -454,6 +508,7 @@ export function buildCableCrossover(): THREE.Group {
     midPulley.rotation.x = Math.PI / 2
     midPulley.position.set(-0.44, 1.56, z - side * 0.22)
     group.add(midPulley)
+    animatedPulleys.push(topPulley, midPulley)
 
     // Continuous cable: weight stack -> top pulley -> carriage -> hanging D-handle
     const verticalCable = new THREE.Mesh(
@@ -477,6 +532,7 @@ export function buildCableCrossover(): THREE.Group {
     handleGrip.rotation.x = Math.PI / 2
     handleGrip.position.set(-0.68, 1.32, z - side * 0.34)
     group.add(handleGrip)
+    animatedHandles.push({ grip: handleGrip, baseY: 1.32, phase: side > 0 ? 0 : Math.PI })
   }
 
   // Open top arch bridge connecting both towers + central pull-up bar
@@ -490,7 +546,17 @@ export function buildCableCrossover(): THREE.Group {
   pullupBar.position.set(-0.38, 2.32, 0)
   group.add(pullupBar)
 
-  return tagStation(group, 'frontend')
+  function update(elapsed: number): void {
+    const sway = Math.sin(elapsed * 1.4)
+    for (const item of animatedHandles) {
+      item.grip.position.y = item.baseY + Math.sin(elapsed * 1.4 + item.phase) * 0.035
+    }
+    for (const pulley of animatedPulleys) {
+      pulley.rotation.y = sway * 0.35
+    }
+  }
+
+  return { group: tagStation(group, 'frontend'), update }
 }
 
 export function buildBenchAndFocusStation(): THREE.Group {
@@ -584,11 +650,12 @@ export function buildBenchAndFocusStation(): THREE.Group {
   return tagStation(group, 'ai')
 }
 
-export function buildCardioZone(): THREE.Group {
+export function buildCardioZone(): AnimatedMachineHandle {
   const group = new THREE.Group()
   const orangeMat = flatMat(0xff6b00, 0.46, 0.2)
   const steelMat = flatMat(0x2d3442, 0.52, 0.45)
-  const beltMat = flatMat(0x14171d, 0.9, 0.05)
+  const beltTex = createBeltTexture()
+  const beltMat = new THREE.MeshStandardMaterial({ map: beltTex, roughness: 0.9, metalness: 0.05 })
 
   const displayTex = createScreenTexture('CARDIO · CI/CD', [
     'PACE : 99.9% UPTIME',
@@ -630,54 +697,93 @@ export function buildCardioZone(): THREE.Group {
     group.add(treadmill)
   }
 
-  return tagStation(group, 'devops')
+  function update(elapsed: number): void {
+    beltTex.offset.x = -(elapsed * 0.45) % 1
+  }
+
+  return { group: tagStation(group, 'devops'), update }
 }
 
-export function buildPrWall(): THREE.Group {
+export function buildPrWall(initialLocale: Locale = 'fr'): LocalizableMachineHandle {
   const group = new THREE.Group()
   const frameMat = flatMat(0x282f3c, 0.6, 0.25)
   const orangeMat = flatMat(0xff6b00, 0.45, 0.2, 0xff6b00, 0.22)
   const deskMat = flatMat(0x222732, 0.72, 0.18)
 
-  const boards: Array<{ x: number; tex: THREE.CanvasTexture }> = [
-    {
-      x: -2.45,
-      tex: createPrBoardTexture('PROJETS · IA & DONNÉES', [
-        { label: 'NaturSQL', metric: 'Text-to-SQL IA locale' },
-        { label: 'PixelHub', metric: 'API .NET · 4 BDD' },
-        { label: 'Noa Cockpit MCP', metric: 'Serveur agents IA' },
-        { label: 'AstroPhoto', metric: 'Traitement FITS' },
-      ]),
-    },
-    {
-      x: 0,
-      tex: createPrBoardTexture('PROFIL & OBJECTIF', [
-        { label: 'Noa Gaillard', metric: 'BUT 3 Info' },
-        { label: 'IUT de Calais', metric: 'Fullstack & IA' },
-        { label: 'Stage fin études', metric: 'Mars 2027' },
-        { label: 'Durée visée', metric: '14 à 16 sem.' },
-      ]),
-    },
-    {
-      x: 2.45,
-      tex: createPrBoardTexture('PROJETS · FULLSTACK & CLI', [
-        { label: 'Project206 SaaS', metric: 'Montage vidéo IA' },
-        { label: 'FootNow', metric: 'Microservices API' },
-        { label: 'HeatTrainer', metric: 'App mobile muscu' },
-        { label: 'Repo-Doctor', metric: 'CLI Audit Git Go' },
-      ]),
-    },
-  ]
+  function buildBoardsData(loc: Locale): Array<{ x: number; tex: THREE.CanvasTexture }> {
+    if (loc === 'en') {
+      return [
+        {
+          x: -2.45,
+          tex: createPrBoardTexture('PROJECTS · AI & DATA', [
+            { label: 'NaturSQL', metric: 'Local AI Text-to-SQL' },
+            { label: 'PixelHub', metric: '.NET API · 4 DBs' },
+            { label: 'Noa Cockpit MCP', metric: 'AI Agent Server' },
+            { label: 'AstroPhoto', metric: 'FITS Processing' },
+          ]),
+        },
+        {
+          x: 0,
+          tex: createPrBoardTexture('PROFILE & TARGET', [
+            { label: 'Noa Gaillard', metric: 'CS Year 3' },
+            { label: 'IUT de Calais', metric: 'Fullstack & AI' },
+            { label: 'Internship', metric: 'March 2027' },
+            { label: 'Duration', metric: '14 to 16 wks' },
+          ]),
+        },
+        {
+          x: 2.45,
+          tex: createPrBoardTexture('PROJECTS · FULLSTACK & CLI', [
+            { label: 'Project206 SaaS', metric: 'AI Video Editing' },
+            { label: 'FootNow', metric: 'Microservices API' },
+            { label: 'HeatTrainer', metric: 'Workout Mobile App' },
+            { label: 'Repo-Doctor', metric: 'Go Git Auditor CLI' },
+          ]),
+        },
+      ]
+    }
+    return [
+      {
+        x: -2.45,
+        tex: createPrBoardTexture('PROJETS · IA & DONNÉES', [
+          { label: 'NaturSQL', metric: 'Text-to-SQL IA locale' },
+          { label: 'PixelHub', metric: 'API .NET · 4 BDD' },
+          { label: 'Noa Cockpit MCP', metric: 'Serveur agents IA' },
+          { label: 'AstroPhoto', metric: 'Traitement FITS' },
+        ]),
+      },
+      {
+        x: 0,
+        tex: createPrBoardTexture('PROFIL & OBJECTIF', [
+          { label: 'Noa Gaillard', metric: 'BUT 3 Info' },
+          { label: 'IUT de Calais', metric: 'Fullstack & IA' },
+          { label: 'Stage fin études', metric: 'Mars 2027' },
+          { label: 'Durée visée', metric: '14 à 16 sem.' },
+        ]),
+      },
+      {
+        x: 2.45,
+        tex: createPrBoardTexture('PROJETS · FULLSTACK & CLI', [
+          { label: 'Project206 SaaS', metric: 'Montage vidéo IA' },
+          { label: 'FootNow', metric: 'Microservices API' },
+          { label: 'HeatTrainer', metric: 'App mobile muscu' },
+          { label: 'Repo-Doctor', metric: 'CLI Audit Git Go' },
+        ]),
+      },
+    ]
+  }
 
-  for (const board of boards) {
+  const faceMaterials: THREE.MeshBasicMaterial[] = []
+  const initialBoards = buildBoardsData(initialLocale)
+
+  for (const board of initialBoards) {
     const backing = new THREE.Mesh(new THREE.BoxGeometry(2.15, 1.56, 0.08), frameMat)
     backing.position.set(board.x, 1.72, 0)
     group.add(backing)
 
-    const face = new THREE.Mesh(
-      new THREE.PlaneGeometry(2.04, 1.46),
-      new THREE.MeshBasicMaterial({ map: board.tex }),
-    )
+    const mat = new THREE.MeshBasicMaterial({ map: board.tex })
+    faceMaterials.push(mat)
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(2.04, 1.46), mat)
     face.position.set(board.x, 1.72, 0.045)
     group.add(face)
   }
@@ -695,5 +801,17 @@ export function buildPrWall(): THREE.Group {
   counterAccent.position.set(0, 0.82, 1.37)
   group.add(counterAccent)
 
-  return tagStation(group, 'pr-wall')
+  function setLocale(loc: Locale): void {
+    const nextBoards = buildBoardsData(loc)
+    faceMaterials.forEach((mat, idx) => {
+      const next = nextBoards[idx]
+      if (!next) return
+      const oldMap = mat.map
+      mat.map = next.tex
+      mat.needsUpdate = true
+      oldMap?.dispose()
+    })
+  }
+
+  return { group: tagStation(group, 'pr-wall'), setLocale }
 }
