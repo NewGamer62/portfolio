@@ -1,10 +1,19 @@
-import { ref } from 'vue'
-import { AGENT_PRESETS, buildAgentReply, WELCOME_MESSAGE } from '@/data/agent'
+import { computed, ref, watch } from 'vue'
+import { useLocale } from '@/composables/useLocale'
+import { buildAgentReply, getAgentPresets, getWelcomeMessage } from '@/data/agent'
 import type { AgentMessage } from '@/types/ide'
 
 export function useAgentPanel() {
-  const messages = ref<AgentMessage[]>([WELCOME_MESSAGE])
+  const { locale } = useLocale()
+  const presets = computed(() => getAgentPresets(locale.value))
+  const messages = ref<AgentMessage[]>([getWelcomeMessage(locale.value)])
   let nextId = 1
+
+  watch(locale, (nextLocale) => {
+    if (messages.value.length === 1 && messages.value[0]?.id === 'welcome') {
+      messages.value = [getWelcomeMessage(nextLocale)]
+    }
+  })
 
   function ask(promptText: string): void {
     const trimmed = promptText.trim()
@@ -16,7 +25,7 @@ export function useAgentPanel() {
       content: trimmed,
     })
 
-    const reply = buildAgentReply(trimmed)
+    const reply = buildAgentReply(trimmed, locale.value)
     messages.value.push({
       id: `assistant-${nextId++}`,
       role: 'assistant',
@@ -25,11 +34,11 @@ export function useAgentPanel() {
   }
 
   function clear(): void {
-    messages.value = [WELCOME_MESSAGE]
+    messages.value = [getWelcomeMessage(locale.value)]
   }
 
   return {
-    presets: AGENT_PRESETS,
+    presets,
     messages,
     ask,
     clear,

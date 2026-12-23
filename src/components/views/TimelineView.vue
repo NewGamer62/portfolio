@@ -1,18 +1,23 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import LinkedText from '@/components/ide/LinkedText.vue'
-import { timelineEntries } from '@/data/timeline'
+import { useLocale } from '@/composables/useLocale'
+import { getTimelineEntries } from '@/data/localized'
 import type { TimelineEntry } from '@/types/portfolio'
 
 const emit = defineEmits<{
   openProject: [slug: string]
 }>()
 
+const { locale, t } = useLocale()
+const entries = computed(() => getTimelineEntries(locale.value))
+
 function typeLabel(type: TimelineEntry['type']): string {
   switch (type) {
     case 'experience':
-      return 'Expérience'
+      return t('Expérience', 'Experience')
     case 'formation':
-      return 'Formation'
+      return t('Formation', 'Education')
     default:
       return 'Open-Source'
   }
@@ -23,16 +28,22 @@ function typeLabel(type: TimelineEntry['type']): string {
   <section class="mx-auto max-w-4xl space-y-8 px-6 py-8">
     <header class="space-y-2 border-b border-hairline pb-6">
       <p class="font-mono text-xs text-ink-muted">parcours.log</p>
-      <h1 class="text-3xl font-medium tracking-[-0.02em] text-ink">Parcours &amp; Expériences</h1>
+      <h1 class="text-3xl font-medium tracking-[-0.02em] text-ink">
+        {{ t('Parcours & Expériences', 'Background & Experience') }}
+      </h1>
       <p class="text-sm text-ink-secondary">
-        Formation BUT Informatique à l'IUT de Calais, stage SaaS de BUT 2 et initiatives open-source
-        orientées outillage IA.
+        {{
+          t(
+            "Formation BUT Informatique à l'IUT de Calais, stage SaaS de BUT 2 et initiatives open-source orientées outillage IA.",
+            'Computer Science degree at IUT de Calais, Year 2 SaaS internship and open-source AI tooling.',
+          )
+        }}
       </p>
     </header>
 
     <ol class="relative space-y-6 border-l border-hairline pl-6">
       <li
-        v-for="entry in timelineEntries"
+        v-for="entry in entries"
         :key="entry.id"
         class="surface-card relative rounded-xl border border-hairline bg-card p-5"
       >

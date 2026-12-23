@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ArrowLeft, BookOpen, ExternalLink, Github, Lock } from 'lucide-vue-next'
 import LinkedText from '@/components/ide/LinkedText.vue'
+import { useLocale } from '@/composables/useLocale'
+import { categoryLabelEnMap, categoryLabelFrMap } from '@/data/i18n/en'
 import type { ProjectCategory, ProjectItem } from '@/types/portfolio'
 
 interface Props {
@@ -15,13 +17,10 @@ const emit = defineEmits<{
   openProject: [slug: string]
 }>()
 
-const CATEGORY_LABELS: Record<ProjectCategory, string> = {
-  ia: 'IA',
-  backend: 'Backend',
-  fullstack: 'Fullstack',
-  mobile: 'Mobile',
-  tooling: 'Tooling',
-  frontend: 'Frontend',
+const { locale, t } = useLocale()
+
+function categoryLabel(cat: ProjectCategory): string {
+  return locale.value === 'en' ? (categoryLabelEnMap[cat] ?? cat) : (categoryLabelFrMap[cat] ?? cat)
 }
 </script>
 
@@ -34,11 +33,11 @@ const CATEGORY_LABELS: Record<ProjectCategory, string> = {
         @click="emit('backToProjects')"
       >
         <ArrowLeft class="h-4 w-4" :stroke-width="1.5" />
-        <span>Retour à projects/index.md</span>
+        <span>{{ t('Retour à projects/index.md', 'Back to projects/index.md') }}</span>
       </button>
 
       <div class="flex flex-wrap items-center gap-2 font-mono text-xs">
-        <span class="text-accent">{{ CATEGORY_LABELS[project.category] }}</span>
+        <span class="text-accent">{{ categoryLabel(project.category) }}</span>
         <span class="text-ink-muted">·</span>
         <span class="tabular-nums text-ink-secondary">{{ project.year }}</span>
         <span class="text-ink-muted">·</span>
@@ -63,7 +62,7 @@ const CATEGORY_LABELS: Record<ProjectCategory, string> = {
           class="btn-primary-highlight unslop-ease inline-flex h-10 items-center gap-2 rounded-lg bg-btn-primary px-4 text-sm font-medium text-btn-primary-ink transition-colors hover:bg-btn-primary-hover"
         >
           <Github class="h-4 w-4" :stroke-width="1.5" />
-          <span>Voir sur GitHub</span>
+          <span>{{ t('Voir sur GitHub', 'View on GitHub') }}</span>
         </a>
 
         <a
@@ -74,7 +73,7 @@ const CATEGORY_LABELS: Record<ProjectCategory, string> = {
           class="unslop-ease inline-flex h-10 items-center gap-2 rounded-lg border border-hairline bg-raised px-4 text-sm font-medium text-ink transition-colors hover:border-border-hover hover:bg-raised-hover"
         >
           <ExternalLink class="h-4 w-4 text-ink-secondary" :stroke-width="1.5" />
-          <span>Accéder au site</span>
+          <span>{{ t('Accéder au site', 'Live site') }}</span>
         </a>
 
         <a
@@ -85,7 +84,7 @@ const CATEGORY_LABELS: Record<ProjectCategory, string> = {
           class="unslop-ease inline-flex h-10 items-center gap-2 rounded-lg border border-hairline bg-raised px-4 text-sm font-medium text-ink transition-colors hover:border-border-hover hover:bg-raised-hover"
         >
           <BookOpen class="h-4 w-4 text-ink-secondary" :stroke-width="1.5" />
-          <span>Documentation technique</span>
+          <span>{{ t('Documentation technique', 'Technical docs') }}</span>
         </a>
 
         <span
@@ -93,13 +92,18 @@ const CATEGORY_LABELS: Record<ProjectCategory, string> = {
           class="inline-flex h-10 items-center gap-2 rounded-lg border border-hairline bg-card px-4 font-mono text-xs text-ink-secondary"
         >
           <Lock class="h-4 w-4 text-ink-muted" :stroke-width="1.5" />
-          <span>Dépôt privé (livrable de stage validé)</span>
+          <span>{{
+            t(
+              'Dépôt privé (livrable de stage validé)',
+              'Private repo (delivered internship project)',
+            )
+          }}</span>
         </span>
       </div>
     </div>
 
     <section class="space-y-3">
-      <h2 class="text-base font-medium text-ink">Présentation</h2>
+      <h2 class="text-base font-medium text-ink">{{ t('Présentation', 'Overview') }}</h2>
       <p class="text-[15px] leading-relaxed text-ink-secondary">
         <LinkedText
           :text="project.summary"
@@ -110,7 +114,9 @@ const CATEGORY_LABELS: Record<ProjectCategory, string> = {
     </section>
 
     <section class="space-y-3">
-      <h2 class="text-base font-medium text-ink">Architecture technique</h2>
+      <h2 class="text-base font-medium text-ink">
+        {{ t('Architecture technique', 'Technical architecture') }}
+      </h2>
       <div
         class="surface-card rounded-xl border border-hairline bg-card p-4 text-sm leading-relaxed text-ink-secondary"
       >
@@ -123,7 +129,9 @@ const CATEGORY_LABELS: Record<ProjectCategory, string> = {
     </section>
 
     <section class="space-y-3">
-      <h2 class="text-base font-medium text-ink">Points clés &amp; Résultats</h2>
+      <h2 class="text-base font-medium text-ink">
+        {{ t('Points clés & Résultats', 'Key highlights & outcomes') }}
+      </h2>
       <ul class="space-y-2.5">
         <li
           v-for="item in project.highlights"
@@ -141,7 +149,7 @@ const CATEGORY_LABELS: Record<ProjectCategory, string> = {
     </section>
 
     <section class="space-y-3">
-      <h2 class="text-base font-medium text-ink">Stack utilisée</h2>
+      <h2 class="text-base font-medium text-ink">{{ t('Stack utilisée', 'Tech stack') }}</h2>
       <div class="flex flex-wrap gap-2">
         <button
           v-for="tech in project.stack"

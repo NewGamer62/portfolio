@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { ArrowRight, Filter, X } from 'lucide-vue-next'
 import { computed, ref } from 'vue'
-import { projects } from '@/data/projects'
+import { useLocale } from '@/composables/useLocale'
+import { categoryLabelEnMap, categoryLabelFrMap } from '@/data/i18n/en'
+import { getProjects } from '@/data/localized'
 import type { ProjectCategory, ProjectItem } from '@/types/portfolio'
 
 interface Props {
@@ -15,25 +17,21 @@ const emit = defineEmits<{
   clearTechFilter: []
 }>()
 
+const { locale, t } = useLocale()
 const selectedCategory = ref<'all' | ProjectCategory>('all')
 
-const categories: { id: 'all' | ProjectCategory; label: string }[] = [
-  { id: 'all', label: 'Tous' },
-  { id: 'ia', label: 'IA' },
+const categories = computed<{ id: 'all' | ProjectCategory; label: string }[]>(() => [
+  { id: 'all', label: t('Tous', 'All') },
+  { id: 'ia', label: t('IA', 'AI') },
   { id: 'backend', label: 'Backend' },
   { id: 'fullstack', label: 'Fullstack' },
   { id: 'mobile', label: 'Mobile' },
-  { id: 'tooling', label: 'Tooling' },
+  { id: 'tooling', label: t('Tooling', 'Tooling') },
   { id: 'frontend', label: 'Frontend' },
-]
+])
 
-const CATEGORY_LABELS: Record<ProjectCategory, string> = {
-  ia: 'IA',
-  backend: 'Backend',
-  fullstack: 'Fullstack',
-  mobile: 'Mobile',
-  tooling: 'Tooling',
-  frontend: 'Frontend',
+function categoryLabel(cat: ProjectCategory): string {
+  return locale.value === 'en' ? (categoryLabelEnMap[cat] ?? cat) : (categoryLabelFrMap[cat] ?? cat)
 }
 
 function matchesTech(project: ProjectItem, techFilter: string): boolean {
@@ -42,7 +40,7 @@ function matchesTech(project: ProjectItem, techFilter: string): boolean {
 }
 
 const filteredProjects = computed(() =>
-  projects.filter((project) => {
+  getProjects(locale.value).filter((project) => {
     const categoryOk =
       selectedCategory.value === 'all' || project.category === selectedCategory.value
     const techOk = !props.activeTechFilter || matchesTech(project, props.activeTechFilter)
@@ -70,11 +68,15 @@ function resetFilters(): void {
       <div class="space-y-1.5">
         <p class="font-mono text-xs text-ink-muted">projects/index.md</p>
         <h1 class="text-3xl font-medium tracking-[-0.02em] text-ink">
-          Études de Cas &amp; Réalisations
+          {{ t('Études de Cas & Réalisations', 'Case Studies & Projects') }}
         </h1>
         <p class="text-sm text-ink-secondary">
-          8 projets phares sélectionnés et 2 réalisations complémentaires, issus de mes SAE de BUT
-          3, de mon stage de BUT 2 et de mes outils open-source.
+          {{
+            t(
+              '8 projets phares sélectionnés et 2 réalisations complémentaires, issus de mes SAE de BUT 3, de mon stage de BUT 2 et de mes outils open-source.',
+              '8 featured case studies and 2 additional builds from my CS Year 3 capstones, Year 2 internship and open-source tooling.',
+            )
+          }}
         </p>
       </div>
 
@@ -118,20 +120,25 @@ function resetFilters(): void {
       class="surface-card rounded-xl border border-hairline bg-card p-8 text-center"
     >
       <p class="text-sm text-ink-secondary">
-        Aucun projet ne correspond à cette combinaison de filtres.
+        {{
+          t(
+            'Aucun projet ne correspond à cette combinaison de filtres.',
+            'No projects match this filter combination.',
+          )
+        }}
       </p>
       <button
         type="button"
         class="unslop-ease mt-4 rounded-lg border border-hairline bg-raised px-3.5 py-2 text-xs font-medium text-ink transition-colors hover:bg-raised-hover"
         @click="resetFilters"
       >
-        Réinitialiser les filtres
+        {{ t('Réinitialiser les filtres', 'Reset filters') }}
       </button>
     </div>
 
     <div v-if="featuredProjects.length > 0" class="space-y-4">
       <h2 class="text-sm font-medium text-ink-secondary tabular-nums">
-        Études de cas phares ({{ featuredProjects.length }})
+        {{ t('Études de cas phares', 'Featured case studies') }} ({{ featuredProjects.length }})
       </h2>
 
       <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -144,7 +151,7 @@ function resetFilters(): void {
         >
           <div>
             <div class="flex items-center justify-between gap-2 font-mono text-xs">
-              <span class="text-accent">{{ CATEGORY_LABELS[project.category] }}</span>
+              <span class="text-accent">{{ categoryLabel(project.category) }}</span>
               <span class="tabular-nums text-ink-muted">{{ project.year }}</span>
             </div>
 
@@ -179,7 +186,7 @@ function resetFilters(): void {
             <span
               class="unslop-ease inline-flex shrink-0 items-center gap-1 font-mono text-xs text-ink-secondary transition-colors group-hover:text-ink"
             >
-              <span>Ouvrir</span>
+              <span>{{ t('Ouvrir', 'Open') }}</span>
               <ArrowRight class="h-3.5 w-3.5" :stroke-width="1.5" />
             </span>
           </div>
@@ -189,7 +196,9 @@ function resetFilters(): void {
 
     <div v-if="complementaryProjects.length > 0" class="space-y-4 border-t border-hairline pt-6">
       <h2 class="text-sm font-medium text-ink-secondary tabular-nums">
-        Réalisations complémentaires ({{ complementaryProjects.length }})
+        {{ t('Réalisations complémentaires', 'Additional projects') }} ({{
+          complementaryProjects.length
+        }})
       </h2>
 
       <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -202,7 +211,7 @@ function resetFilters(): void {
         >
           <div>
             <div class="flex items-center justify-between gap-2 font-mono text-xs">
-              <span class="text-ink-secondary">{{ CATEGORY_LABELS[project.category] }}</span>
+              <span class="text-ink-secondary">{{ categoryLabel(project.category) }}</span>
               <span class="tabular-nums text-ink-muted">{{ project.year }}</span>
             </div>
             <h3 class="mt-2 text-base font-medium text-ink">

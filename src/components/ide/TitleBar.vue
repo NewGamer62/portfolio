@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Menu, MessageSquare, Moon, Search, Sun, Terminal } from 'lucide-vue-next'
+import { useLocale } from '@/composables/useLocale'
 import type { ThemeMode } from '@/composables/useTheme'
 
 interface Props {
@@ -16,6 +17,8 @@ const emit = defineEmits<{
   toggleMobileSidebar: []
   toggleTheme: []
 }>()
+
+const { locale, toggleLocale, t } = useLocale()
 </script>
 
 <template>
@@ -42,13 +45,13 @@ const emit = defineEmits<{
 
     <button
       type="button"
-      aria-label="Ouvrir la palette de commandes (Ctrl+K)"
+      :aria-label="t('Ouvrir la palette de commandes (Ctrl+K)', 'Open command palette (Ctrl+K)')"
       class="unslop-ease hidden h-8 items-center gap-6 rounded-lg border border-hairline bg-card px-3 text-xs text-ink-muted transition-colors hover:border-strong hover:bg-raised hover:text-ink-secondary focus-visible:outline-2 focus-visible:outline-accent sm:flex"
       @click="emit('openCommandPalette')"
     >
       <span class="flex items-center gap-2">
         <Search class="h-4 w-4" :stroke-width="1.5" />
-        <span>Rechercher</span>
+        <span>{{ t('Rechercher', 'Search') }}</span>
       </span>
       <kbd
         class="rounded border border-hairline bg-chrome px-1.5 py-0.5 font-mono text-[11px] text-ink-muted"
@@ -60,7 +63,7 @@ const emit = defineEmits<{
     <div class="flex items-center gap-1.5">
       <button
         type="button"
-        aria-label="Rechercher"
+        :aria-label="t('Rechercher', 'Search')"
         class="unslop-ease inline-flex h-10 w-10 items-center justify-center rounded-lg text-ink-secondary transition-colors hover:bg-raised hover:text-ink focus-visible:outline-2 focus-visible:outline-accent sm:hidden"
         @click="emit('openCommandPalette')"
       >
@@ -69,8 +72,26 @@ const emit = defineEmits<{
 
       <button
         type="button"
-        :aria-label="theme === 'dark' ? 'Passer en mode clair' : 'Passer en mode sombre'"
-        :title="theme === 'dark' ? 'Passer en mode clair' : 'Passer en mode sombre'"
+        :aria-label="t('Passer en anglais', 'Switch to French')"
+        :title="t('Switch to English', 'Passer en français')"
+        class="unslop-ease inline-flex h-8 items-center justify-center rounded-lg border border-hairline bg-card px-2 font-mono text-[11px] font-medium text-ink-secondary transition-colors hover:border-strong hover:bg-raised hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
+        @click="toggleLocale"
+      >
+        {{ locale === 'fr' ? 'EN' : 'FR' }}
+      </button>
+
+      <button
+        type="button"
+        :aria-label="
+          theme === 'dark'
+            ? t('Passer en mode clair', 'Switch to light mode')
+            : t('Passer en mode sombre', 'Switch to dark mode')
+        "
+        :title="
+          theme === 'dark'
+            ? t('Passer en mode clair', 'Switch to light mode')
+            : t('Passer en mode sombre', 'Switch to dark mode')
+        "
         class="unslop-ease inline-flex h-8 w-8 items-center justify-center rounded-lg border border-hairline bg-card text-ink-secondary transition-colors hover:border-strong hover:bg-raised hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
         @click="emit('toggleTheme')"
       >

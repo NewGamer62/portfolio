@@ -1,11 +1,21 @@
 <script setup lang="ts">
 import { ArrowUpRight } from 'lucide-vue-next'
+import { computed } from 'vue'
+import { useLocale } from '@/composables/useLocale'
+import { stackLevelEnMap } from '@/data/i18n/en'
+import { getStackCategories } from '@/data/localized'
 import { projects } from '@/data/projects'
-import { stackCategories } from '@/data/stack'
 
 const emit = defineEmits<{
   selectTech: [tech: string]
 }>()
+
+const { locale, t } = useLocale()
+const localizedStack = computed(() => getStackCategories(locale.value))
+
+function levelLabel(level: 'Quotidien' | 'Avancé' | 'Intermédiaire'): string {
+  return locale.value === 'en' ? (stackLevelEnMap[level] ?? level) : level
+}
 
 const TECH_QUERY_MAP: Record<string, string> = {
   'TypeScript / Node.js 24': 'TypeScript',
@@ -56,17 +66,21 @@ function levelTextClass(level: 'Quotidien' | 'Avancé' | 'Intermédiaire'): stri
     <header class="space-y-2 border-b border-hairline pb-6">
       <p class="font-mono text-xs text-ink-muted">stack.config.ts</p>
       <h1 class="text-3xl font-medium tracking-[-0.02em] text-ink">
-        Stack Technique &amp; Compétences
+        {{ t('Stack Technique & Compétences', 'Tech Stack & Skills') }}
       </h1>
       <p class="text-sm text-ink-secondary">
-        Technologies et outils utilisés sur mes SAE de BUT 3, mon stage de BUT 2 et mes projets
-        open-source.
+        {{
+          t(
+            'Technologies et outils utilisés sur mes SAE de BUT 3, mon stage de BUT 2 et mes projets open-source.',
+            'Technologies and tools used across my Year 3 CS capstones, Year 2 internship and open-source projects.',
+          )
+        }}
       </p>
     </header>
 
     <div class="space-y-6">
       <section
-        v-for="category in stackCategories"
+        v-for="category in localizedStack"
         :key="category.id"
         class="surface-card rounded-xl border border-hairline bg-card p-5"
       >
@@ -89,7 +103,7 @@ function levelTextClass(level: 'Quotidien' | 'Avancé' | 'Intermédiaire'): stri
                     {{ item.name }}
                   </span>
                   <span class="shrink-0 font-mono text-[11px]" :class="levelTextClass(item.level)">
-                    {{ item.level }}
+                    {{ levelLabel(item.level) }}
                   </span>
                 </div>
                 <p class="mt-2 text-xs leading-relaxed text-ink-muted">
@@ -102,8 +116,8 @@ function levelTextClass(level: 'Quotidien' | 'Avancé' | 'Intermédiaire'): stri
                 <span class="tabular-nums">
                   {{
                     matchingProjectCount(item.name) === 1
-                      ? '1 projet'
-                      : `${matchingProjectCount(item.name)} projets`
+                      ? t('1 projet', '1 project')
+                      : `${matchingProjectCount(item.name)} ${t('projets', 'projects')}`
                   }}
                 </span>
                 <ArrowUpRight class="h-3.5 w-3.5" :stroke-width="1.5" />
@@ -120,7 +134,7 @@ function levelTextClass(level: 'Quotidien' | 'Avancé' | 'Intermédiaire'): stri
                     {{ item.name }}
                   </span>
                   <span class="shrink-0 font-mono text-[11px]" :class="levelTextClass(item.level)">
-                    {{ item.level }}
+                    {{ levelLabel(item.level) }}
                   </span>
                 </div>
                 <p class="mt-2 text-xs leading-relaxed text-ink-muted">

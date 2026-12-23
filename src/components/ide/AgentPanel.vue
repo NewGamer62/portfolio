@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ArrowUpRight, MessageSquare, RotateCcw, Send, X } from 'lucide-vue-next'
 import { nextTick, ref, watch } from 'vue'
+import { useLocale } from '@/composables/useLocale'
 import type { AgentMessage, AgentPromptPreset, IdeFileId } from '@/types/ide'
 
 interface Props {
@@ -17,6 +18,7 @@ const emit = defineEmits<{
   openFile: [fileId: IdeFileId]
 }>()
 
+const { t } = useLocale()
 const promptInput = ref('')
 const threadRef = ref<HTMLDivElement | null>(null)
 
@@ -46,7 +48,9 @@ function submitPrompt(): void {
     <div class="flex h-9 shrink-0 items-center justify-between border-b border-subtle px-3">
       <div class="flex items-center gap-2">
         <MessageSquare class="h-4 w-4 text-ink-muted" :stroke-width="1.5" />
-        <span class="text-xs font-medium text-ink">Assistant local</span>
+        <span class="text-xs font-medium text-ink">{{
+          t('Assistant local', 'Local Assistant')
+        }}</span>
       </div>
 
       <div class="flex items-center gap-1">
@@ -70,7 +74,7 @@ function submitPrompt(): void {
     </div>
 
     <div class="border-b border-subtle p-3">
-      <p class="mb-2 text-xs text-ink-muted">Questions rapides</p>
+      <p class="mb-2 text-xs text-ink-muted">{{ t('Questions rapides', 'Quick prompts') }}</p>
       <div class="flex flex-wrap gap-1.5">
         <button
           v-for="preset in presets"
@@ -142,8 +146,8 @@ function submitPrompt(): void {
         <input
           v-model="promptInput"
           type="text"
-          placeholder="Poser une question"
-          aria-label="Poser une question à l'assistant local"
+          :placeholder="t('Poser une question', 'Ask a question')"
+          :aria-label="t('Poser une question à l\'assistant local', 'Ask the local assistant')"
           class="w-full bg-transparent text-xs text-ink placeholder-ink-muted focus:outline-none"
         />
         <button
