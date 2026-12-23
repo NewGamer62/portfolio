@@ -170,7 +170,7 @@ export function buildAgentReply(
     }
   }
 
-  if (includesAny(q, ['ia', 'ai', 'ollama', 'llm', 'mcp', 'sql', 'rag', 'agent'])) {
+  if (/\b(ia|ai)\b/.test(q) || includesAny(q, ['ollama', 'llm', 'mcp', 'sql', 'rag', 'agent'])) {
     return {
       content: isEn
         ? 'For AI and agent tooling, three projects stand out: NaturSQL (sovereign local Ollama Text-to-SQL + MariaDB, 203 tests), Noa Cockpit MCP (11 Zod-typed MCP tools) and Project206 SaaS (Whisper/Mistral/ElevenLabs pipeline).'
