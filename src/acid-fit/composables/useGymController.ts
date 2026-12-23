@@ -268,7 +268,9 @@ export function useGymController(initialMode: NavigationMode = 'desktop') {
     isDashing.value = true
     isWalking.value = true
     activeStationId.value = target.id
-    hudVisible.value = true
+    if (navigationMode.value === 'desktop') {
+      hudVisible.value = true
+    }
     markMoved()
   }
 
@@ -331,7 +333,9 @@ export function useGymController(initialMode: NavigationMode = 'desktop') {
       const nearest = findNearestStation(resolved.x, resolved.z)
       if (nearest && nearest.id !== activeStationId.value) {
         activeStationId.value = nearest.id
-        hudVisible.value = true
+        if (navigationMode.value === 'desktop') {
+          hudVisible.value = true
+        }
       }
     } else {
       isWalking.value = false

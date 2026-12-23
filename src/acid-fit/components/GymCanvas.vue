@@ -115,11 +115,19 @@ function handleWindowBlur(): void {
   emit('resetKeys')
 }
 
+function computeResponsiveFov(width: number, height: number): number {
+  const aspect = width / Math.max(height, 1)
+  if (aspect < 0.75) return 82
+  if (aspect < 1) return 74
+  return 64
+}
+
 function handleResize(): void {
   if (!containerRef.value || !renderer || !camera) return
   const width = containerRef.value.clientWidth
   const height = containerRef.value.clientHeight
   if (width === 0 || height === 0) return
+  camera.fov = computeResponsiveFov(width, height)
   camera.aspect = width / height
   camera.updateProjectionMatrix()
   renderer.setSize(width, height)
@@ -172,9 +180,11 @@ onMounted(() => {
     renderer.outputColorSpace = THREE.SRGBColorSpace
     container.appendChild(renderer.domElement)
 
+    const initWidth = container.clientWidth || window.innerWidth
+    const initHeight = container.clientHeight || window.innerHeight
     camera = new THREE.PerspectiveCamera(
-      64,
-      (container.clientWidth || window.innerWidth) / (container.clientHeight || window.innerHeight),
+      computeResponsiveFov(initWidth, initHeight),
+      initWidth / Math.max(initHeight, 1),
       0.08,
       65,
     )
