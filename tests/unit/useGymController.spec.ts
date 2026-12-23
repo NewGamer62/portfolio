@@ -128,4 +128,17 @@ describe('useGymController', () => {
       }),
     ).toBe(false)
   })
+
+  it('keeps HUD collapsed when dashing between stations in touch mode', () => {
+    const touchCtrl = useGymController('touch')
+    touchCtrl.hudVisible.value = false
+
+    touchCtrl.dashToStation('backend')
+    expect(touchCtrl.hudVisible.value).toBe(false)
+
+    const desktopCtrl = useGymController('desktop')
+    desktopCtrl.hudVisible.value = false
+    desktopCtrl.dashToStation('backend')
+    expect(desktopCtrl.hudVisible.value).toBe(true)
+  })
 })
