@@ -446,8 +446,12 @@ export function buildCableCrossover(): AnimatedMachineHandle {
   const chromeMat = flatMat(0xb6becb, 0.25, 0.88)
   const cableMat = flatMat(0xd0d6e0, 0.35, 0.75)
 
-  const animatedHandles: Array<{ grip: THREE.Mesh; baseY: number; phase: number }> = []
-  const animatedPulleys: THREE.Mesh[] = []
+  const animatedTowers: Array<{
+    weightStack: THREE.Group
+    handleGroup: THREE.Group
+    pulleys: THREE.Mesh[]
+    phase: number
+  }> = []
 
   // Two open cable towers at z = -1.35 and z = +1.35 (facing -X toward center of gym)
   for (const side of [-1, 1]) {
@@ -482,35 +486,44 @@ export function buildCableCrossover(): AnimatedMachineHandle {
       group.add(rod)
     }
 
-    // Visible weight stack bricks + orange selector pin
-    for (let i = 0; i < 8; i++) {
+    // Visible weight stack bricks + orange selector pin (top 5 bricks move smoothly with the cable)
+    for (let i = 0; i < 3; i++) {
+      const staticBrick = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.09, 0.34), stackMat)
+      staticBrick.position.set(0.06, 0.22 + i * 0.125, z)
+      group.add(staticBrick)
+    }
+
+    const movingStack = new THREE.Group()
+    for (let i = 3; i < 8; i++) {
       const brick = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.09, 0.34), stackMat)
       brick.position.set(0.06, 0.22 + i * 0.125, z)
-      group.add(brick)
+      movingStack.add(brick)
     }
     const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.12, 6), orangeMat)
     pin.rotation.z = Math.PI / 2
     pin.position.set(-0.12, 0.72, z)
-    group.add(pin)
+    movingStack.add(pin)
+    group.add(movingStack)
 
     // Adjustable pulley carriage on inner front column (facing -X)
     const carriage = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.2, 0.14), orangeMat)
     carriage.position.set(-0.36, 1.56, z - side * 0.22)
     group.add(carriage)
 
-    // Circular pulley wheels (top & carriage)
+    // Circular pulley wheels (top & carriage) with YXZ order so rotation.y spins cleanly on axle
     const topPulley = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.04, 12), orangeMat)
+    topPulley.rotation.order = 'YXZ'
     topPulley.rotation.x = Math.PI / 2
     topPulley.position.set(-0.32, 2.26, z - side * 0.16)
     group.add(topPulley)
 
     const midPulley = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.04, 12), steelMat)
+    midPulley.rotation.order = 'YXZ'
     midPulley.rotation.x = Math.PI / 2
     midPulley.position.set(-0.44, 1.56, z - side * 0.22)
     group.add(midPulley)
-    animatedPulleys.push(topPulley, midPulley)
 
-    // Continuous cable: weight stack -> top pulley -> carriage -> hanging D-handle
+    // Continuous cable: weight stack -> top pulley -> carriage
     const verticalCable = new THREE.Mesh(
       new THREE.CylinderGeometry(0.008, 0.008, 1.08, 6),
       cableMat,
@@ -522,17 +535,27 @@ export function buildCableCrossover(): AnimatedMachineHandle {
     dropCable.position.set(-0.38, 1.91, z - side * 0.19)
     group.add(dropCable)
 
-    const handleCord = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.34, 6), cableMat)
-    handleCord.position.set(-0.56, 1.44, z - side * 0.3)
-    handleCord.rotation.z = -0.58
-    group.add(handleCord)
+    // Connected cord + D-ring grip pivoted right at the mid-pulley so nothing ever detaches
+    const handleGroup = new THREE.Group()
+    handleGroup.position.set(-0.44, 1.56, z - side * 0.22)
 
-    // D-ring grip handle
+    const handleCord = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.36, 6), cableMat)
+    handleCord.position.set(-0.12, -0.14, -side * 0.06)
+    handleCord.rotation.z = -0.58
+    handleGroup.add(handleCord)
+
     const handleGrip = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.15, 6), orangeMat)
     handleGrip.rotation.x = Math.PI / 2
-    handleGrip.position.set(-0.68, 1.32, z - side * 0.34)
-    group.add(handleGrip)
-    animatedHandles.push({ grip: handleGrip, baseY: 1.32, phase: side > 0 ? 0 : Math.PI })
+    handleGrip.position.set(-0.24, -0.26, -side * 0.1)
+    handleGroup.add(handleGrip)
+    group.add(handleGroup)
+
+    animatedTowers.push({
+      weightStack: movingStack,
+      handleGroup,
+      pulleys: [topPulley, midPulley],
+      phase: side > 0 ? 0 : Math.PI,
+    })
   }
 
   // Open top arch bridge connecting both towers + central pull-up bar
@@ -547,12 +570,14 @@ export function buildCableCrossover(): AnimatedMachineHandle {
   group.add(pullupBar)
 
   function update(elapsed: number): void {
-    const sway = Math.sin(elapsed * 1.4)
-    for (const item of animatedHandles) {
-      item.grip.position.y = item.baseY + Math.sin(elapsed * 1.4 + item.phase) * 0.035
-    }
-    for (const pulley of animatedPulleys) {
-      pulley.rotation.y = sway * 0.35
+    for (const tower of animatedTowers) {
+      // Smooth pull cycle [0..1]: weight stack lifts while connected handle gently swings down
+      const pull = (Math.sin(elapsed * 1.3 + tower.phase) + 1) * 0.5
+      tower.weightStack.position.y = pull * 0.075
+      tower.handleGroup.rotation.z = -pull * 0.18
+      for (const pulley of tower.pulleys) {
+        pulley.rotation.y = pull * 0.9
+      }
     }
   }
 
