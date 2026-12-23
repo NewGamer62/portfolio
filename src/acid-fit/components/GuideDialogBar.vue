@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { FolderKanban, Mail } from 'lucide-vue-next'
+import { ArrowUpRight, FolderKanban, Mail } from 'lucide-vue-next'
 import { gymStations } from '@/acid-fit/data/gymStations'
 import type { GymStation, GymStationId } from '@/acid-fit/types/gym'
 
@@ -7,13 +7,22 @@ interface Props {
   activeStation: GymStation
 }
 
-defineProps<Props>()
+const props = defineProps<Props>()
 
 const emit = defineEmits<{
   selectStation: [stationId: GymStationId]
+  openStationDetails: []
   openPrWall: []
   openContact: []
 }>()
+
+function handleStationClick(stationId: GymStationId): void {
+  if (stationId === props.activeStation.id) {
+    emit('openStationDetails')
+    return
+  }
+  emit('selectStation', stationId)
+}
 </script>
 
 <template>
@@ -72,6 +81,15 @@ const emit = defineEmits<{
           >
             « {{ activeStation.guidePrompt }} »
           </p>
+
+          <button
+            type="button"
+            class="mt-2 inline-flex w-full items-center justify-between gap-2 rounded-md bg-[#ff6b00] px-3 py-1.5 text-xs font-semibold text-[#111318] transition-colors hover:bg-[#ff8533] active:bg-[#e55f00] md:hidden"
+            @click="emit('openStationDetails')"
+          >
+            <span class="truncate">Ouvrir la fiche · {{ activeStation.machineName }}</span>
+            <ArrowUpRight class="h-3.5 w-3.5 shrink-0" />
+          </button>
         </div>
       </div>
     </section>
@@ -93,7 +111,7 @@ const emit = defineEmits<{
               ? 'bg-[#ff6b00] text-[#111318]'
               : 'bg-[#1c2029] text-[#b4bccb] hover:bg-[#252a36] hover:text-[#f4f5f7]'
           "
-          @click="emit('selectStation', station.id)"
+          @click="handleStationClick(station.id)"
         >
           {{ station.shortLabel }}
         </button>
