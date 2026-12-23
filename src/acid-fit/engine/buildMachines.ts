@@ -387,13 +387,43 @@ export function buildLegPress(): THREE.Group {
   return tagStation(group, 'databases')
 }
 
-export function buildCableCrossover(): THREE.Group {
+export interface AnimatedMachineHandle {
+  group: THREE.Group
+  update: (elapsed: number) => void
+}
+
+function createBeltTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas')
+  canvas.width = 128
+  canvas.height = 128
+  const ctx = canvas.getContext('2d')
+  if (ctx) {
+    ctx.fillStyle = '#14171d'
+    ctx.fillRect(0, 0, 128, 128)
+    ctx.fillStyle = '#1f242f'
+    for (let x = 0; x < 128; x += 32) {
+      ctx.fillRect(x, 0, 8, 128)
+    }
+    ctx.fillStyle = '#ff6b00'
+    ctx.fillRect(16, 58, 14, 12)
+  }
+  const tex = new THREE.CanvasTexture(canvas)
+  tex.wrapS = THREE.RepeatWrapping
+  tex.wrapT = THREE.RepeatWrapping
+  tex.repeat.set(3, 1)
+  return tex
+}
+
+export function buildCableCrossover(): AnimatedMachineHandle {
   const group = new THREE.Group()
   const orangeMat = flatMat(0xff6b00, 0.45, 0.25)
   const steelMat = flatMat(0x313846, 0.52, 0.48)
   const stackMat = flatMat(0x161a22, 0.78, 0.2)
   const chromeMat = flatMat(0xb6becb, 0.25, 0.88)
   const cableMat = flatMat(0xd0d6e0, 0.35, 0.75)
+
+  const animatedHandles: Array<{ grip: THREE.Mesh; baseY: number; phase: number }> = []
+  const animatedPulleys: THREE.Mesh[] = []
 
   // Two open cable towers at z = -1.35 and z = +1.35 (facing -X toward center of gym)
   for (const side of [-1, 1]) {
@@ -454,6 +484,7 @@ export function buildCableCrossover(): THREE.Group {
     midPulley.rotation.x = Math.PI / 2
     midPulley.position.set(-0.44, 1.56, z - side * 0.22)
     group.add(midPulley)
+    animatedPulleys.push(topPulley, midPulley)
 
     // Continuous cable: weight stack -> top pulley -> carriage -> hanging D-handle
     const verticalCable = new THREE.Mesh(
@@ -477,6 +508,7 @@ export function buildCableCrossover(): THREE.Group {
     handleGrip.rotation.x = Math.PI / 2
     handleGrip.position.set(-0.68, 1.32, z - side * 0.34)
     group.add(handleGrip)
+    animatedHandles.push({ grip: handleGrip, baseY: 1.32, phase: side > 0 ? 0 : Math.PI })
   }
 
   // Open top arch bridge connecting both towers + central pull-up bar
@@ -490,7 +522,17 @@ export function buildCableCrossover(): THREE.Group {
   pullupBar.position.set(-0.38, 2.32, 0)
   group.add(pullupBar)
 
-  return tagStation(group, 'frontend')
+  function update(elapsed: number): void {
+    const sway = Math.sin(elapsed * 1.4)
+    for (const item of animatedHandles) {
+      item.grip.position.y = item.baseY + Math.sin(elapsed * 1.4 + item.phase) * 0.035
+    }
+    for (const pulley of animatedPulleys) {
+      pulley.rotation.y = sway * 0.35
+    }
+  }
+
+  return { group: tagStation(group, 'frontend'), update }
 }
 
 export function buildBenchAndFocusStation(): THREE.Group {
@@ -584,11 +626,12 @@ export function buildBenchAndFocusStation(): THREE.Group {
   return tagStation(group, 'ai')
 }
 
-export function buildCardioZone(): THREE.Group {
+export function buildCardioZone(): AnimatedMachineHandle {
   const group = new THREE.Group()
   const orangeMat = flatMat(0xff6b00, 0.46, 0.2)
   const steelMat = flatMat(0x2d3442, 0.52, 0.45)
-  const beltMat = flatMat(0x14171d, 0.9, 0.05)
+  const beltTex = createBeltTexture()
+  const beltMat = new THREE.MeshStandardMaterial({ map: beltTex, roughness: 0.9, metalness: 0.05 })
 
   const displayTex = createScreenTexture('CARDIO · CI/CD', [
     'PACE : 99.9% UPTIME',
@@ -630,7 +673,11 @@ export function buildCardioZone(): THREE.Group {
     group.add(treadmill)
   }
 
-  return tagStation(group, 'devops')
+  function update(elapsed: number): void {
+    beltTex.offset.x = -(elapsed * 0.45) % 1
+  }
+
+  return { group: tagStation(group, 'devops'), update }
 }
 
 export function buildPrWall(): THREE.Group {

@@ -313,8 +313,8 @@ export function createGymScene(): GymSceneHandle {
 
   // Zone Cardio (front right)
   const cardioZone = buildCardioZone()
-  cardioZone.position.set(6.4, 0, 5.4)
-  scene.add(cardioZone)
+  cardioZone.group.position.set(6.4, 0, 5.4)
+  scene.add(cardioZone.group)
 
   // Zone Poids Libres (left)
   const benchStation = buildBenchAndFocusStation()
@@ -331,8 +331,8 @@ export function createGymScene(): GymSceneHandle {
   scene.add(legPress)
 
   const cableCrossover = buildCableCrossover()
-  cableCrossover.position.set(5.6, 0, -4.8)
-  scene.add(cableCrossover)
+  cableCrossover.group.position.set(5.6, 0, -4.8)
+  scene.add(cableCrossover.group)
 
   // Back wall: PR Wall + Exit Counter
   const prWall = buildPrWall()
@@ -344,9 +344,9 @@ export function createGymScene(): GymSceneHandle {
     reception,
     squatRack,
     legPress,
-    cableCrossover,
+    cableCrossover.group,
     benchStation,
-    cardioZone,
+    cardioZone.group,
     prWall,
   ]
 
@@ -398,6 +398,8 @@ export function createGymScene(): GymSceneHandle {
   ): void {
     avatar.update(elapsed, cameraPos)
     firstPersonBody.update(cameraPos.x, cameraPos.z, cameraYaw, elapsed, isWalking)
+    cardioZone.update(elapsed)
+    cableCrossover.update(elapsed)
 
     const pulse = 1 + Math.sin(elapsed * 3.0) * 0.045
     for (const [id, marker] of markerMeshes.entries()) {

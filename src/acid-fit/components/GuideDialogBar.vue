@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ArrowUpRight, FolderKanban, Mail } from 'lucide-vue-next'
+import { ArrowRight, ArrowUpRight, FolderKanban, Mail, RotateCcw } from 'lucide-vue-next'
+import { computed } from 'vue'
 import { gymStations } from '@/acid-fit/data/gymStations'
 import type { GymStation, GymStationId } from '@/acid-fit/types/gym'
 
@@ -15,6 +16,17 @@ const emit = defineEmits<{
   openPrWall: []
   openContact: []
 }>()
+
+const nextStation = computed<GymStation>(() => {
+  const currentIndex = gymStations.findIndex((s) => s.id === props.activeStation.id)
+  const nextIndex = currentIndex >= 0 ? (currentIndex + 1) % gymStations.length : 0
+  return gymStations[nextIndex]!
+})
+
+const isLastStation = computed<boolean>(() => {
+  const last = gymStations[gymStations.length - 1]
+  return last ? props.activeStation.id === last.id : false
+})
 
 function handleStationClick(stationId: GymStationId): void {
   if (stationId === props.activeStation.id) {
@@ -65,15 +77,29 @@ function handleStationClick(stationId: GymStationId): void {
         </div>
 
         <div class="min-w-0 flex-1">
-          <div class="flex items-center gap-1.5 sm:gap-2">
-            <span class="text-[11px] font-semibold tracking-wide text-[#ff8533] sm:text-xs">
-              Noa
-            </span>
-            <span
-              class="truncate font-mono text-[9px] uppercase tracking-wider text-[#8d96a8] sm:text-[10px]"
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex min-w-0 items-center gap-1.5 sm:gap-2">
+              <span class="text-[11px] font-semibold tracking-wide text-[#ff8533] sm:text-xs">
+                Noa
+              </span>
+              <span
+                class="truncate font-mono text-[9px] uppercase tracking-wider text-[#8d96a8] sm:text-[10px]"
+              >
+                Guide · {{ activeStation.machineName }}
+              </span>
+            </div>
+
+            <button
+              type="button"
+              class="inline-flex shrink-0 items-center gap-1 rounded-md border border-[#ff6b00]/45 bg-[#ff6b00]/12 px-2 py-0.5 text-[11px] font-medium text-[#ff9347] transition-colors hover:bg-[#ff6b00]/22 hover:text-[#ffb077]"
+              @click="emit('selectStation', nextStation.id)"
             >
-              Guide · {{ activeStation.machineName }}
-            </span>
+              <RotateCcw v-if="isLastStation" class="h-3 w-3" />
+              <span>{{
+                isLastStation ? 'Recommencer' : `Suivant · ${nextStation.shortLabel}`
+              }}</span>
+              <ArrowRight v-if="!isLastStation" class="h-3 w-3" />
+            </button>
           </div>
 
           <p
