@@ -29,107 +29,131 @@ async function copyEmail(): Promise<void> {
 </script>
 
 <template>
-  <div
-    v-if="isOpen"
-    role="dialog"
-    aria-modal="true"
-    aria-label="Contact et CV PDF"
-    class="fixed inset-0 z-50 flex items-center justify-center bg-[#0b0d12]/80 p-4 backdrop-blur-xs"
-    @click.self="emit('close')"
-  >
+  <Transition name="modal">
     <div
-      class="w-full max-w-md rounded-lg border border-[#eef0f5]/12 border-t-[3px] border-t-[#ff6b00] bg-[#14161b] p-5 text-[#f4f5f7] shadow-2xl"
+      v-if="isOpen"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Contact et CV PDF"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-[#0b0d12]/80 p-4 backdrop-blur-xs"
+      @click.self="emit('close')"
     >
-      <div class="flex items-start justify-between gap-3">
-        <div>
-          <p class="font-mono text-xs uppercase tracking-wider text-[#ff6b00]">
-            Comptoir Sortie · Acid-Fit
-          </p>
-          <h2 class="mt-1 text-lg font-semibold">{{ profile.name }}</h2>
-          <p class="mt-0.5 text-xs text-[#a6aebf]">{{ profile.availability }}</p>
-        </div>
-        <button
-          type="button"
-          aria-label="Fermer le panneau contact"
-          class="rounded-md p-1.5 text-[#9ca4b4] hover:bg-[#eef0f5]/10 hover:text-[#f4f5f7]"
-          @click="emit('close')"
-        >
-          <X class="h-4 w-4" />
-        </button>
-      </div>
-
-      <div class="mt-4 rounded-md border border-[#eef0f5]/10 bg-[#191d25] p-3">
-        <p class="font-mono text-[11px] uppercase text-[#8d96a8]">Email direct</p>
-        <div class="mt-1.5 flex items-center justify-between gap-2">
-          <a
-            :href="`mailto:${profile.email}`"
-            class="truncate font-mono text-xs text-[#f4f5f7] hover:text-[#ff8533]"
-          >
-            {{ profile.email }}
-          </a>
+      <div
+        class="modal-panel w-full max-w-md rounded-lg border border-[#eef0f5]/12 border-t-[3px] border-t-[#ff6b00] bg-[#14161b] p-5 text-[#f4f5f7] shadow-2xl"
+      >
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p class="font-mono text-xs uppercase tracking-wider text-[#ff6b00]">
+              Comptoir Sortie · Acid-Fit
+            </p>
+            <h2 class="mt-1 text-lg font-semibold">{{ profile.name }}</h2>
+            <p class="mt-0.5 text-xs text-[#a6aebf]">{{ profile.availability }}</p>
+          </div>
           <button
             type="button"
-            class="inline-flex shrink-0 items-center gap-1 rounded-md border border-[#eef0f5]/15 px-2.5 py-1 text-xs text-[#e4e7ee] hover:bg-[#eef0f5]/8"
-            @click="copyEmail"
+            aria-label="Fermer le panneau contact"
+            class="rounded-md p-1.5 text-[#9ca4b4] hover:bg-[#eef0f5]/10 hover:text-[#f4f5f7]"
+            @click="emit('close')"
           >
-            <Check v-if="copied" class="h-3.5 w-3.5 text-emerald-400" />
-            <Copy v-else class="h-3.5 w-3.5" />
-            {{ copied ? 'Copié' : 'Copier' }}
+            <X class="h-4 w-4" />
           </button>
         </div>
-      </div>
 
-      <div class="mt-4 space-y-2">
-        <a
-          :href="profile.cvPdfUrl"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="flex w-full items-center justify-between rounded-md bg-[#ff6b00] px-3.5 py-2.5 text-xs font-semibold text-[#111318] transition-colors hover:bg-[#ff8533]"
-        >
-          <span class="inline-flex items-center gap-2">
-            <FileText class="h-4 w-4" />
-            Télécharger le CV PDF (CV-as-Code)
-          </span>
-          <ExternalLink class="h-3.5 w-3.5" />
-        </a>
+        <div class="mt-4 rounded-md border border-[#eef0f5]/10 bg-[#191d25] p-3">
+          <p class="font-mono text-[11px] uppercase text-[#8d96a8]">Email direct</p>
+          <div class="mt-1.5 flex items-center justify-between gap-2">
+            <a
+              :href="`mailto:${profile.email}`"
+              class="truncate font-mono text-xs text-[#f4f5f7] hover:text-[#ff8533]"
+            >
+              {{ profile.email }}
+            </a>
+            <button
+              type="button"
+              class="inline-flex shrink-0 items-center gap-1 rounded-md border border-[#eef0f5]/15 px-2.5 py-1 text-xs text-[#e4e7ee] hover:bg-[#eef0f5]/8"
+              @click="copyEmail"
+            >
+              <Check v-if="copied" class="h-3.5 w-3.5 text-emerald-400" />
+              <Copy v-else class="h-3.5 w-3.5" />
+              {{ copied ? 'Copié' : 'Copier' }}
+            </button>
+          </div>
+        </div>
 
-        <a
-          :href="`mailto:${profile.email}`"
-          class="flex w-full items-center justify-between rounded-md border border-[#eef0f5]/12 bg-[#191d25] px-3.5 py-2.5 text-xs font-medium text-[#f4f5f7] hover:border-[#eef0f5]/25"
-        >
-          <span class="inline-flex items-center gap-2">
-            <Mail class="h-4 w-4 text-[#ff6b00]" />
-            Envoyer un email
-          </span>
-          <ExternalLink class="h-3.5 w-3.5 text-[#8d96a8]" />
-        </a>
+        <div class="mt-4 space-y-2">
+          <a
+            :href="profile.cvPdfUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="flex w-full items-center justify-between rounded-md bg-[#ff6b00] px-3.5 py-2.5 text-xs font-semibold text-[#111318] transition-colors hover:bg-[#ff8533]"
+          >
+            <span class="inline-flex items-center gap-2">
+              <FileText class="h-4 w-4" />
+              Télécharger le CV PDF (CV-as-Code)
+            </span>
+            <ExternalLink class="h-3.5 w-3.5" />
+          </a>
 
-        <a
-          :href="profile.githubUrl"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="flex w-full items-center justify-between rounded-md border border-[#eef0f5]/12 bg-[#191d25] px-3.5 py-2.5 text-xs font-medium text-[#f4f5f7] hover:border-[#eef0f5]/25"
-        >
-          <span class="inline-flex items-center gap-2">
-            <Github class="h-4 w-4 text-[#ff6b00]" />
-            GitHub ({{ profile.handle }})
-          </span>
-          <ExternalLink class="h-3.5 w-3.5 text-[#8d96a8]" />
-        </a>
+          <a
+            :href="`mailto:${profile.email}`"
+            class="flex w-full items-center justify-between rounded-md border border-[#eef0f5]/12 bg-[#191d25] px-3.5 py-2.5 text-xs font-medium text-[#f4f5f7] hover:border-[#eef0f5]/25"
+          >
+            <span class="inline-flex items-center gap-2">
+              <Mail class="h-4 w-4 text-[#ff6b00]" />
+              Envoyer un email
+            </span>
+            <ExternalLink class="h-3.5 w-3.5 text-[#8d96a8]" />
+          </a>
 
-        <a
-          :href="profile.linkedinUrl"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="flex w-full items-center justify-between rounded-md border border-[#eef0f5]/12 bg-[#191d25] px-3.5 py-2.5 text-xs font-medium text-[#f4f5f7] hover:border-[#eef0f5]/25"
-        >
-          <span class="inline-flex items-center gap-2">
-            <Linkedin class="h-4 w-4 text-[#ff6b00]" />
-            LinkedIn
-          </span>
-          <ExternalLink class="h-3.5 w-3.5 text-[#8d96a8]" />
-        </a>
+          <a
+            :href="profile.githubUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="flex w-full items-center justify-between rounded-md border border-[#eef0f5]/12 bg-[#191d25] px-3.5 py-2.5 text-xs font-medium text-[#f4f5f7] hover:border-[#eef0f5]/25"
+          >
+            <span class="inline-flex items-center gap-2">
+              <Github class="h-4 w-4 text-[#ff6b00]" />
+              GitHub ({{ profile.handle }})
+            </span>
+            <ExternalLink class="h-3.5 w-3.5 text-[#8d96a8]" />
+          </a>
+
+          <a
+            :href="profile.linkedinUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="flex w-full items-center justify-between rounded-md border border-[#eef0f5]/12 bg-[#191d25] px-3.5 py-2.5 text-xs font-medium text-[#f4f5f7] hover:border-[#eef0f5]/25"
+          >
+            <span class="inline-flex items-center gap-2">
+              <Linkedin class="h-4 w-4 text-[#ff6b00]" />
+              LinkedIn
+            </span>
+            <ExternalLink class="h-3.5 w-3.5 text-[#8d96a8]" />
+          </a>
+        </div>
       </div>
     </div>
-  </div>
+  </Transition>
 </template>
+
+<style scoped>
+.modal-enter-active,
+.modal-leave-active {
+  transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.modal-enter-active .modal-panel,
+.modal-leave-active .modal-panel {
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.modal-enter-from,
+.modal-leave-to {
+  opacity: 0;
+}
+
+.modal-enter-from .modal-panel,
+.modal-leave-to .modal-panel {
+  transform: translateY(10px) scale(0.98);
+}
+</style>
