@@ -10,9 +10,8 @@ import {
 } from 'lucide-vue-next'
 import { computed } from 'vue'
 import type { GymStation } from '@/acid-fit/types/gym'
-import { profile } from '@/data/profile'
-import { projects } from '@/data/projects'
-import { stackCategories } from '@/data/stack'
+import { useLocale } from '@/composables/useLocale'
+import { getProfile, getProjects, getStackCategories } from '@/data/localized'
 import { calculateAge } from '@/utils/age'
 
 interface Props {
@@ -30,19 +29,24 @@ const emit = defineEmits<{
   openContact: []
 }>()
 
-const currentAge = computed(() => calculateAge(profile.birthDate))
+const { locale, t } = useLocale()
+const currentProfile = computed(() => getProfile(locale.value))
+const currentAge = computed(() => calculateAge(currentProfile.value.birthDate))
 
 const stationStack = computed(() => {
   if (!props.station.stackCategoryId) return null
-  return stackCategories.find((cat) => cat.id === props.station.stackCategoryId) ?? null
+  return (
+    getStackCategories(locale.value).find((cat) => cat.id === props.station.stackCategoryId) ?? null
+  )
 })
 
 const linkedProjects = computed(() => {
+  const all = getProjects(locale.value)
   if (props.station.id === 'pr-wall') {
-    return projects.filter((p) => p.featured).slice(0, 4)
+    return all.filter((p) => p.featured).slice(0, 4)
   }
   return props.station.projectSlugs
-    .map((slug) => projects.find((p) => p.slug === slug))
+    .map((slug) => all.find((p) => p.slug === slug))
     .filter((p): p is NonNullable<typeof p> => Boolean(p))
 })
 </script>
@@ -94,9 +98,11 @@ const linkedProjects = computed(() => {
         class="mt-3.5 space-y-2.5 border-t border-[#eef0f5]/8 pt-3"
       >
         <div class="text-xs text-[#c7cdd9]">
-          <p class="font-medium text-[#f4f5f7]">{{ profile.name }} · {{ currentAge }} ans</p>
-          <p class="mt-0.5 text-[#a6aebf]">{{ profile.education }}</p>
-          <p class="mt-1 font-mono text-[11px] text-[#ff8533]">{{ profile.availability }}</p>
+          <p class="font-medium text-[#f4f5f7]">
+            {{ currentProfile.name }} · {{ currentAge }} {{ t('ans', 'y/o') }}
+          </p>
+          <p class="mt-0.5 text-[#a6aebf]">{{ currentProfile.education }}</p>
+          <p class="mt-1 font-mono text-[11px] text-[#ff8533]">{{ currentProfile.availability }}</p>
         </div>
 
         <div class="flex flex-wrap gap-2 pt-1">
@@ -106,7 +112,7 @@ const linkedProjects = computed(() => {
             @click="emit('openPrWall')"
           >
             <FolderKanban class="h-3.5 w-3.5" />
-            Voir projets & parcours
+            {{ t('Voir projets & parcours', 'Projects & timeline') }}
           </button>
           <button
             type="button"
@@ -114,13 +120,15 @@ const linkedProjects = computed(() => {
             @click="emit('openContact')"
           >
             <FileText class="h-3.5 w-3.5" />
-            CV & Contact
+            {{ t('CV & Contact', 'Resume & Contact') }}
           </button>
         </div>
       </div>
 
       <div v-if="stationStack" class="mt-3.5 border-t border-[#eef0f5]/8 pt-3">
-        <p class="font-mono text-[11px] uppercase tracking-wider text-[#8d96a8]">Stack du poste</p>
+        <p class="font-mono text-[11px] uppercase tracking-wider text-[#8d96a8]">
+          {{ t('Stack du poste', 'Station stack') }}
+        </p>
         <ul class="mt-2 flex flex-wrap gap-1.5">
           <li
             v-for="item in stationStack.items"
@@ -136,7 +144,11 @@ const linkedProjects = computed(() => {
       <div v-if="linkedProjects.length > 0" class="mt-3.5 border-t border-[#eef0f5]/8 pt-3">
         <div class="flex items-center justify-between">
           <p class="font-mono text-[11px] uppercase tracking-wider text-[#8d96a8]">
-            {{ station.id === 'pr-wall' ? 'Projets phares' : 'Preuves concrètes' }}
+            {{
+              station.id === 'pr-wall'
+                ? t('Projets phares', 'Featured projects')
+                : t('Preuves concrètes', 'Proof of work')
+            }}
           </p>
           <button
             v-if="station.id === 'pr-wall'"
@@ -144,7 +156,7 @@ const linkedProjects = computed(() => {
             class="text-xs font-medium text-[#ff8533] hover:underline"
             @click="emit('openPrWall')"
           >
-            Tout ouvrir
+            {{ t('Tout ouvrir', 'Open all') }}
           </button>
         </div>
         <div class="mt-2 space-y-1.5">
@@ -178,7 +190,7 @@ const linkedProjects = computed(() => {
           @click="emit('openContact')"
         >
           <Mail class="h-3.5 w-3.5" />
-          Contact & CV PDF
+          {{ t('Contact & CV PDF', 'Contact & PDF Resume') }}
         </button>
         <button
           type="button"
@@ -186,7 +198,7 @@ const linkedProjects = computed(() => {
           @click="emit('openPrWall')"
         >
           <FolderKanban class="h-3.5 w-3.5" />
-          Mur complet & Parcours
+          {{ t('Mur complet & Parcours', 'Full PR Wall & Timeline') }}
         </button>
       </div>
     </div>

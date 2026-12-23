@@ -15,12 +15,14 @@ import {
   buildSquatRack,
 } from '@/acid-fit/engine/buildMachines'
 import type { GymStationId } from '@/acid-fit/types/gym'
+import type { Locale } from '@/composables/useLocale'
 
 export interface GymSceneHandle {
   scene: THREE.Scene
   interactiveObjects: THREE.Object3D[]
   avatar: GuideAvatarHandle
   firstPersonBody: FirstPersonBodyHandle
+  setLocale: (locale: Locale) => void
   update: (
     elapsed: number,
     activeStationId: GymStationId,
@@ -149,7 +151,7 @@ function addZoneMat(
   scene.add(bottomEdge)
 }
 
-export function createGymScene(): GymSceneHandle {
+export function createGymScene(initialLocale: Locale = 'fr'): GymSceneHandle {
   const scene = new THREE.Scene()
   scene.background = new THREE.Color(0x14161b)
   scene.fog = new THREE.Fog(0x14161b, 22, 42)
@@ -307,9 +309,9 @@ export function createGymScene(): GymSceneHandle {
   scene.add(firstPersonBody.group)
 
   // Reception desk (left of entrance, oriented toward visitor)
-  const reception = buildReceptionDesk()
-  reception.position.set(-5.4, 0, 6.8)
-  scene.add(reception)
+  const reception = buildReceptionDesk(initialLocale)
+  reception.group.position.set(-5.4, 0, 6.8)
+  scene.add(reception.group)
 
   // Zone Cardio (front right)
   const cardioZone = buildCardioZone()
@@ -335,19 +337,19 @@ export function createGymScene(): GymSceneHandle {
   scene.add(cableCrossover.group)
 
   // Back wall: PR Wall + Exit Counter
-  const prWall = buildPrWall()
-  prWall.position.set(0, 0, -10.5)
-  scene.add(prWall)
+  const prWall = buildPrWall(initialLocale)
+  prWall.group.position.set(0, 0, -10.5)
+  scene.add(prWall.group)
 
   const interactiveObjects: THREE.Object3D[] = [
     avatar.group,
-    reception,
+    reception.group,
     squatRack,
     legPress,
     cableCrossover.group,
     benchStation,
     cardioZone.group,
-    prWall,
+    prWall.group,
   ]
 
   // Floor dash rings (shown only in touch/mobile mode; hidden on desktop)
@@ -430,11 +432,17 @@ export function createGymScene(): GymSceneHandle {
     })
   }
 
+  function setLocale(loc: Locale): void {
+    reception.setLocale(loc)
+    prWall.setLocale(loc)
+  }
+
   return {
     scene,
     interactiveObjects,
     avatar,
     firstPersonBody,
+    setLocale,
     update,
     dispose,
   }
