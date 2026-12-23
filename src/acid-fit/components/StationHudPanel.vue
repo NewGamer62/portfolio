@@ -53,10 +53,13 @@ const linkedProjects = computed(() => {
     class="pointer-events-auto w-full border border-[#eef0f5]/10 bg-[#14161b]/95 text-[#f4f5f7] shadow-xl backdrop-blur-sm"
     :class="
       mobileSheet
-        ? 'max-h-[72vh] overflow-y-auto rounded-t-xl border-t-[3px] border-t-[#ff6b00]'
+        ? 'sheet-panel max-h-[72vh] overflow-y-auto rounded-t-xl border-t-[3px] border-t-[#ff6b00]'
         : 'max-w-[380px] rounded-lg border-l-[3px] border-l-[#ff6b00]'
     "
   >
+    <div v-if="mobileSheet" class="flex justify-center pt-2.5">
+      <span class="h-1 w-10 rounded-full bg-[#eef0f5]/20" aria-hidden="true" />
+    </div>
     <div class="flex items-start justify-between gap-3 px-4 py-3.5">
       <div class="min-w-0">
         <p class="font-mono text-[11px] uppercase tracking-wider text-[#ff6b00]">

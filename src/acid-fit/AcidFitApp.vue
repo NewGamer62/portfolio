@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Info, Monitor } from 'lucide-vue-next'
+import { Monitor } from 'lucide-vue-next'
 import { onMounted, onUnmounted, ref } from 'vue'
 import ControlsTutorialOverlay from '@/acid-fit/components/ControlsTutorialOverlay.vue'
 import ExitContactDrawer from '@/acid-fit/components/ExitContactDrawer.vue'
@@ -119,16 +119,6 @@ onUnmounted(() => {
         </p>
       </div>
 
-      <!-- Mobile compact pill button to open station details in a bottom sheet -->
-      <button
-        type="button"
-        class="pointer-events-auto inline-flex min-w-0 items-center gap-1.5 rounded-lg border border-[#ff6b00]/60 bg-[#14161b]/92 px-3 py-1.5 text-xs font-medium text-[#f4f5f7] shadow-lg backdrop-blur-sm transition-colors hover:bg-[#1c2029] md:hidden"
-        @click="mobileSheetOpen = true"
-      >
-        <Info class="h-3.5 w-3.5 shrink-0 text-[#ff6b00]" />
-        <span class="truncate">Fiche · {{ activeStation.shortLabel }}</span>
-      </button>
-
       <!-- Desktop floating station card -->
       <div class="hidden md:block">
         <StationHudPanel
@@ -142,25 +132,27 @@ onUnmounted(() => {
       </div>
     </header>
 
-    <!-- Mobile bottom sheet for station details -->
-    <div
-      v-if="mobileSheetOpen"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Détails de la station"
-      class="fixed inset-0 z-40 flex items-end bg-[#0b0d12]/70 backdrop-blur-xs md:hidden"
-      @click.self="mobileSheetOpen = false"
-    >
-      <StationHudPanel
-        :station="activeStation"
-        :expanded="true"
-        :mobile-sheet="true"
-        @toggle-expanded="mobileSheetOpen = false"
-        @open-project="openProject"
-        @open-pr-wall="openPrWall"
-        @open-contact="openContact"
-      />
-    </div>
+    <!-- Mobile bottom sheet for station details with smooth backdrop fade + slide-up -->
+    <Transition name="sheet">
+      <div
+        v-if="mobileSheetOpen"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Détails de la station"
+        class="fixed inset-0 z-40 flex items-end bg-[#0b0d12]/70 backdrop-blur-xs md:hidden"
+        @click.self="mobileSheetOpen = false"
+      >
+        <StationHudPanel
+          :station="activeStation"
+          :expanded="true"
+          :mobile-sheet="true"
+          @toggle-expanded="mobileSheetOpen = false"
+          @open-project="openProject"
+          @open-pr-wall="openPrWall"
+          @open-contact="openContact"
+        />
+      </div>
+    </Transition>
 
     <ControlsTutorialOverlay :visible="!hasMoved" :mode="navigationMode" />
 
@@ -201,6 +193,7 @@ onUnmounted(() => {
       <GuideDialogBar
         :active-station="activeStation"
         @select-station="dashToStation"
+        @open-station-details="mobileSheetOpen = true"
         @open-pr-wall="openPrWall"
         @open-contact="openContact"
       />
@@ -215,3 +208,29 @@ onUnmounted(() => {
     <ExitContactDrawer :is-open="contactOpen" @close="contactOpen = false" />
   </div>
 </template>
+
+<style scoped>
+.sheet-enter-active,
+.sheet-leave-active {
+  transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sheet-enter-active :deep(.sheet-panel),
+.sheet-leave-active :deep(.sheet-panel) {
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sheet-leave-active :deep(.sheet-panel) {
+  transition-duration: 200ms;
+}
+
+.sheet-enter-from,
+.sheet-leave-to {
+  opacity: 0;
+}
+
+.sheet-enter-from :deep(.sheet-panel),
+.sheet-leave-to :deep(.sheet-panel) {
+  transform: translateY(100%);
+}
+</style>
