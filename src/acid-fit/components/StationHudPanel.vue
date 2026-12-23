@@ -57,9 +57,6 @@ const linkedProjects = computed(() => {
         : 'max-w-[380px] rounded-lg border-l-[3px] border-l-[#ff6b00]'
     "
   >
-    <div v-if="mobileSheet" class="flex justify-center pt-2.5">
-      <span class="h-1 w-10 rounded-full bg-[#eef0f5]/20" aria-hidden="true" />
-    </div>
     <div class="flex items-start justify-between gap-3 px-4 py-3.5">
       <div class="min-w-0">
         <p class="font-mono text-[11px] uppercase tracking-wider text-[#ff6b00]">
