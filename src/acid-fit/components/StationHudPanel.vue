@@ -1,5 +1,13 @@
 <script setup lang="ts">
-import { ArrowUpRight, ChevronDown, ChevronUp, FileText, FolderKanban, Mail } from 'lucide-vue-next'
+import {
+  ArrowUpRight,
+  ChevronDown,
+  ChevronUp,
+  FileText,
+  FolderKanban,
+  Mail,
+  X,
+} from 'lucide-vue-next'
 import { computed } from 'vue'
 import type { GymStation } from '@/acid-fit/types/gym'
 import { profile } from '@/data/profile'
@@ -10,6 +18,7 @@ import { calculateAge } from '@/utils/age'
 interface Props {
   station: GymStation
   expanded: boolean
+  mobileSheet?: boolean
 }
 
 const props = defineProps<Props>()
@@ -41,7 +50,12 @@ const linkedProjects = computed(() => {
 <template>
   <aside
     aria-label="Fiche station Acid-Fit"
-    class="pointer-events-auto w-full max-w-[380px] rounded-lg border border-[#eef0f5]/10 border-l-[3px] border-l-[#ff6b00] bg-[#14161b]/95 text-[#f4f5f7] shadow-xl backdrop-blur-sm"
+    class="pointer-events-auto w-full border border-[#eef0f5]/10 bg-[#14161b]/95 text-[#f4f5f7] shadow-xl backdrop-blur-sm"
+    :class="
+      mobileSheet
+        ? 'max-h-[72vh] overflow-y-auto rounded-t-xl border-t-[3px] border-t-[#ff6b00]'
+        : 'max-w-[380px] rounded-lg border-l-[3px] border-l-[#ff6b00]'
+    "
   >
     <div class="flex items-start justify-between gap-3 px-4 py-3.5">
       <div class="min-w-0">
@@ -55,11 +69,14 @@ const linkedProjects = computed(() => {
 
       <button
         type="button"
-        :aria-label="expanded ? 'Réduire la fiche' : 'Déplier la fiche'"
+        :aria-label="
+          mobileSheet ? 'Fermer la fiche' : expanded ? 'Réduire la fiche' : 'Déplier la fiche'
+        "
         class="shrink-0 rounded-md p-1 text-[#9ca4b4] transition-colors hover:bg-[#eef0f5]/10 hover:text-[#f4f5f7]"
         @click="emit('toggleExpanded')"
       >
-        <ChevronUp v-if="expanded" class="h-4 w-4" />
+        <X v-if="mobileSheet" class="h-4 w-4" />
+        <ChevronUp v-else-if="expanded" class="h-4 w-4" />
         <ChevronDown v-else class="h-4 w-4" />
       </button>
     </div>
