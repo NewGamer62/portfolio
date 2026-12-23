@@ -13,5 +13,5 @@ export const profile: ProfileInfo = {
   email: 'noagaillard0210@gmail.com',
   githubUrl: 'https://github.com/NewGamer62',
   linkedinUrl: 'https://www.linkedin.com/in/noa-gaillard-a7484132b/',
-  cvPdfUrl: 'https://github.com/NewGamer62/CV-as-Code/blob/main/cv_fr.pdf',
+  cvPdfUrl: 'https://github.com/NewGamer62/CV-as-Code/releases/latest/download/cv_fr.pdf',
 }
