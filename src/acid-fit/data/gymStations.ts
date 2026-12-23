@@ -101,7 +101,7 @@ export const gymStations: GymStation[] = [
     guidePrompt:
       'On passe à la cage à squat pour les fondations backend : TypeScript, Python, C#/.NET et Go.',
     stackCategoryId: 'backend',
-    projectSlugs: ['repo-doctor', 'noa-cockpit-mcp'],
+    projectSlugs: ['repo-doctor', 'devctl-mcp'],
     machinePosition: { x: -6.2, y: 0, z: -4.6 },
     standPosition: { x: -3.1, y: GYM_EYE_HEIGHT, z: -4.6 },
     lookAt: { x: -6.2, y: 1.45, z: -4.6 },
@@ -137,7 +137,7 @@ export const gymStations: GymStation[] = [
     projectSlugs: [
       'natursql',
       'pixelhub',
-      'noa-cockpit-mcp',
+      'devctl-mcp',
       'repo-doctor',
       'project206-saas',
       'footnow',

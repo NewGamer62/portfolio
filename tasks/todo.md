@@ -38,7 +38,7 @@ Chaque tâche se termine par un commit atomique au format Conventional Commits a
 **Description:** Créer les types de l'IDE et du portfolio (`src/types/ide.ts`, `src/types/portfolio.ts`), l'utilitaire de calcul dynamique de l'âge (`src/utils/age.ts`), et les fichiers de données (`src/data/profile.ts`, `src/data/projects.ts`, `src/data/stack.ts`, `src/data/timeline.ts`, `src/data/agent.ts`) en fusionnant WordPress et Obsidian. Ajouter les tests unitaires de l'âge et d'intégrité des données.
 
 **Acceptance criteria:**
-- [x] Les 8 projets phares (`NaturSQL`, `PixelHub`, `Noa-Cockpit-MCP`, `Repo-Doctor`, `Project206Saas`, `FootNow`, `HeatTrainer`, `AstroPhoto`) et les 2 réalisations complémentaires (`Éditeur de Magasin`, `Sabre Olympique`) sont typés avec liens, stack, résumé et points clés.
+- [x] Les 8 projets phares (`NaturSQL`, `PixelHub`, `devctl-mcp`, `Repo-Doctor`, `Project206Saas`, `FootNow`, `HeatTrainer`, `AstroPhoto`) et les 2 réalisations complémentaires (`Éditeur de Magasin`, `Sabre Olympique`) sont typés avec liens, stack, résumé et points clés.
 - [x] `calculateAge('2006-10-02', refDate)` est testé avant et après le 2 octobre.
 - [x] Un test d'intégrité vérifie l'unicité des IDs, la présence des URLs valides et l'absence de données sensibles (mot de passe WordPress, téléphone).
 - [x] Commit atomique `feat(data): add typed portfolio data model and integrity tests`.
@@ -247,7 +247,7 @@ Chaque tâche se termine par un commit atomique au format Conventional Commits a
 
 ## Task 9: Mettre à jour WordPress (`ecv.jrcan.dev`) et synchroniser Obsidian
 
-**Description:** Ajouter un bandeau/lien bien visible sur le template WordPress `twentytwentyfour//home` (`https://ecv.jrcan.dev/noagaillard/`) pointant vers le nouveau portfolio `https://newgamer62.github.io/portfolio/` (en respectant les règles WP : `timeout=30`, CSS inline uniquement, `&#8209;` si besoin), puis créer/mettre à jour la fiche projet dans le coffre Obsidian (`01 - Projets/Portfolio-IDE-IA.md` + `Index-Projets.md`) via les outils MCP `noa-cockpit-mcp`.
+**Description:** Ajouter un bandeau/lien bien visible sur le template WordPress `twentytwentyfour//home` (`https://ecv.jrcan.dev/noagaillard/`) pointant vers le nouveau portfolio `https://newgamer62.github.io/portfolio/` (en respectant les règles WP : `timeout=30`, CSS inline uniquement, `&#8209;` si besoin), puis créer/mettre à jour la fiche projet dans le coffre Obsidian (`01 - Projets/Portfolio-IDE-IA.md` + `Index-Projets.md`) via les outils MCP `devctl-mcp`.
 
 **Acceptance criteria:**
 - [x] Le bandeau/lien sur `ecv.jrcan.dev/noagaillard/` s'affiche proprement sans casse du FSE existant.

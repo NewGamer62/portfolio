@@ -43,8 +43,8 @@ export const projectsEn: Record<
       'MongoDB query optimization verified via explain (COLLSCAN to IXSCAN) and strict $jsonSchema validation.',
     ],
   },
-  'noa-cockpit-mcp': {
-    title: 'Noa Cockpit MCP',
+  'devctl-mcp': {
+    title: 'devctl-mcp',
     subtitle: 'Modular Model Context Protocol server for AI coding agents',
     context: 'Personal project - AI Tooling & Developer Productivity',
     summary:
@@ -336,7 +336,7 @@ export const timelineEn: Record<
     location: 'GitHub',
     summary: 'Built focused tools for code quality, automation and AI coding agent workflows.',
     highlights: [
-      'Noa Cockpit MCP: modular TypeScript/Zod MCP server with 11 tools and built-in PII leak guard.',
+      'devctl-mcp: modular TypeScript/Zod MCP server with 11 tools and built-in PII leak guard.',
       'Repo-Doctor: pure Go Git auditor CLI (< 50 ms) with CI/CD gating and JSON output.',
       'CV-as-Code: YAML -> Python -> Typst -> GitHub Actions pipeline generating bilingual ATS-ready resumes.',
     ],

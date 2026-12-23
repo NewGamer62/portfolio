@@ -44,9 +44,9 @@ export const projects: ProjectItem[] = [
     repoUrl: 'https://github.com/NewGamer62/pixelhub-multi-database',
   },
   {
-    id: 'noa-cockpit-mcp',
-    slug: 'noa-cockpit-mcp',
-    title: 'Noa Cockpit MCP',
+    id: 'devctl-mcp',
+    slug: 'devctl-mcp',
+    title: 'devctl-mcp',
     subtitle: 'Serveur Model Context Protocol modulaire pour agents IA',
     category: 'tooling',
     featured: true,
@@ -62,7 +62,7 @@ export const projects: ProjectItem[] = [
       'Scanner anti-leak PII intégré (détection de chemins locaux, téléphones et secrets avant commit/push).',
       '27/27 tests unitaires natifs node:test passants en ~1,4s et validé à 100/100 par mon auditeur Git maison Repo-Doctor.',
     ],
-    repoUrl: 'https://github.com/NewGamer62/noa-cockpit-mcp',
+    repoUrl: 'https://github.com/NewGamer62/devctl-mcp',
   },
   {
     id: 'repo-doctor',

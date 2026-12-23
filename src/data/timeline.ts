@@ -56,7 +56,7 @@ export const timelineEntries: TimelineEntry[] = [
     summary:
       'Développement d’outils dédiés à la qualité de code, à l’automatisation et aux workflows d’agents IA.',
     highlights: [
-      'Noa Cockpit MCP : serveur MCP modulaire TypeScript/Zod avec 11 outils et garde-fou anti-fuite PII.',
+      'devctl-mcp : serveur MCP modulaire TypeScript/Zod avec 11 outils et garde-fou anti-fuite PII.',
       'Repo-Doctor : auditeur CLI Git en Go pur (< 50 ms) avec modes CI/CD et export JSON.',
       'CV-as-Code : pipeline YAML -> Python -> Typst -> GitHub Actions générant des CV bilingues optimisés ATS.',
     ],

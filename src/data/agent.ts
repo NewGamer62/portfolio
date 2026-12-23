@@ -107,7 +107,7 @@ export function buildAgentReply(
       q.includes(slugNorm) ||
       q.includes(titleNorm) ||
       (slugNorm === 'project206-saas' && q.includes('project206')) ||
-      (slugNorm === 'noa-cockpit-mcp' && q.includes('cockpit')) ||
+      (slugNorm === 'devctl-mcp' && q.includes('devctl')) ||
       (slugNorm === 'supermarket-pathfinding' && (q.includes('magasin') || q.includes('store')))
     )
   })
@@ -173,11 +173,11 @@ export function buildAgentReply(
   if (/\b(ia|ai)\b/.test(q) || includesAny(q, ['ollama', 'llm', 'mcp', 'sql', 'rag', 'agent'])) {
     return {
       content: isEn
-        ? 'For AI and agent tooling, three projects stand out: NaturSQL (sovereign local Ollama Text-to-SQL + MariaDB, 203 tests), Noa Cockpit MCP (11 Zod-typed MCP tools) and Project206 SaaS (Whisper/Mistral/ElevenLabs pipeline).'
-        : 'Côté IA et outillage agents, trois réalisations ressortent : NaturSQL (Text-to-SQL local souverain Ollama + MariaDB, 203 tests), Noa Cockpit MCP (serveur MCP 11 outils typés Zod) et Project206 SaaS (pipeline Whisper/Mistral/ElevenLabs).',
+        ? 'For AI and agent tooling, three projects stand out: NaturSQL (sovereign local Ollama Text-to-SQL + MariaDB, 203 tests), devctl-mcp (11 Zod-typed MCP tools) and Project206 SaaS (Whisper/Mistral/ElevenLabs pipeline).'
+        : 'Côté IA et outillage agents, trois réalisations ressortent : NaturSQL (Text-to-SQL local souverain Ollama + MariaDB, 203 tests), devctl-mcp (serveur MCP 11 outils typés Zod) et Project206 SaaS (pipeline Whisper/Mistral/ElevenLabs).',
       actions: [
         { label: 'NaturSQL', fileId: 'project:natursql' },
-        { label: 'Noa Cockpit MCP', fileId: 'project:noa-cockpit-mcp' },
+        { label: 'devctl-mcp', fileId: 'project:devctl-mcp' },
         { label: 'Project206 SaaS', fileId: 'project:project206-saas' },
       ],
     }

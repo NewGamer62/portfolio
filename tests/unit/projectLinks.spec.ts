@@ -29,12 +29,12 @@ describe('tokenizeProjectMentions', () => {
 
   it('skips self-references matching excludeSlug', () => {
     const segments = tokenizeProjectMentions(
-      'Repo-Doctor audite le code et coopère avec Noa Cockpit MCP.',
+      'Repo-Doctor audite le code et coopère avec devctl-mcp.',
       'repo-doctor',
     )
 
     expect(segments.filter((s) => s.type === 'project')).toEqual([
-      { type: 'project', label: 'Noa Cockpit MCP', slug: 'noa-cockpit-mcp' },
+      { type: 'project', label: 'devctl-mcp', slug: 'devctl-mcp' },
     ])
   })
 

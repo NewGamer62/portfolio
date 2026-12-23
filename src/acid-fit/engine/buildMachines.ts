@@ -743,7 +743,7 @@ export function buildPrWall(initialLocale: Locale = 'fr'): LocalizableMachineHan
           tex: createPrBoardTexture('PROJECTS · AI & DATA', [
             { label: 'NaturSQL', metric: 'Local AI Text-to-SQL' },
             { label: 'PixelHub', metric: '.NET API · 4 DBs' },
-            { label: 'Noa Cockpit MCP', metric: 'AI Agent Server' },
+            { label: 'devctl-mcp', metric: 'AI Agent Server' },
             { label: 'AstroPhoto', metric: 'FITS Processing' },
           ]),
         },
@@ -773,7 +773,7 @@ export function buildPrWall(initialLocale: Locale = 'fr'): LocalizableMachineHan
         tex: createPrBoardTexture('PROJETS · IA & DONNÉES', [
           { label: 'NaturSQL', metric: 'Text-to-SQL IA locale' },
           { label: 'PixelHub', metric: 'API .NET · 4 BDD' },
-          { label: 'Noa Cockpit MCP', metric: 'Serveur agents IA' },
+          { label: 'devctl-mcp', metric: 'Serveur agents IA' },
           { label: 'AstroPhoto', metric: 'Traitement FITS' },
         ]),
       },

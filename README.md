@@ -19,7 +19,7 @@ L'interface reprend les repères d'un environnement de développement moderne to
 
 - **Accueil éditorial (`README.md`) :** Présentation directe, disponibilité stage mars 2027, âge calculé dynamiquement, repères clés et accès direct au CV PDF (`CV-as-Code`).
 - **Explorateur de fichiers & onglets (`projects/`, `stack.config.ts`, `parcours.log`, `contact.json`) :** Ouverture, bascule et fermeture d'onglets sans rechargement.
-- **Études de cas filtrables :** 8 projets phares (`NaturSQL`, `PixelHub`, `Noa Cockpit MCP`, `Repo-Doctor`, `Project206 SaaS`, `FootNow`, `HeatTrainer`, `AstroPhoto`) et 2 réalisations complémentaires, filtrables par catégorie et par technologie.
+- **Études de cas filtrables :** 8 projets phares (`NaturSQL`, `PixelHub`, `devctl-mcp`, `Repo-Doctor`, `Project206 SaaS`, `FootNow`, `HeatTrainer`, `AstroPhoto`) et 2 réalisations complémentaires, filtrables par catégorie et par technologie.
 - **Assistant IA local (100% déterministe) :** Panneau rétractable avec prompts rapides et recherche locale sans aucun appel API externe ni clé secrète.
 - **Command Palette (`Ctrl+K` / `Cmd+K`) :** Navigation instantanée au clavier entre fichiers, projets et liens externes.
 - **Responsive mobile :** Tiroirs dédiés sous `768px` pour l'explorateur et l'assistant IA, avec contraste WCAG 2.2 AA.

@@ -9,7 +9,7 @@ interface ProjectAlias {
 const PROJECT_ALIASES: ProjectAlias[] = [
   { label: 'AstroPhoto FITS Processor', slug: 'astrophoto' },
   { label: 'Éditeur de Magasin', slug: 'supermarket-pathfinding' },
-  { label: 'Noa Cockpit MCP', slug: 'noa-cockpit-mcp' },
+  { label: 'devctl-mcp', slug: 'devctl-mcp' },
   { label: 'Project206 SaaS', slug: 'project206-saas' },
   { label: 'Sabre Olympique', slug: 'sabre-olympique' },
   { label: 'Repo-Doctor', slug: 'repo-doctor' },

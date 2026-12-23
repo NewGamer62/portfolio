@@ -6,7 +6,7 @@
 2. **Langue principale :** Français, adapté au jury de l'IUT de Calais (BUT 3) et aux recruteurs francophones.
 3. **Cible navigateurs :** Navigateurs modernes uniquement (Chrome, Firefox, Safari, Edge).
 4. **Interface IDE IA accessible :** Thème sombre par défaut (explorateur de fichiers, éditeur à onglets, panneau AI Assistant déterministe 100% client sans appel API externe ni clé secrète, Command Palette `Ctrl+K` / `Cmd+K`, barre de statut) avec adaptation mobile responsive via tiroirs/navigation dédiée sous `768px`.
-5. **Source de données fusionnée :** Contenus issus du WordPress actuel (`ecv.jrcan.dev/noagaillard/`) complétés et mis à jour avec le coffre Obsidian (`Index-Projets.md`, `Index-Stack.md`, `CV-as-Code.md`) pour refléter les projets et technologies récentes (Go, MCP, Typst, Kubernetes, .NET 10, NaturSQL, PixelHub, Repo-Doctor, Noa-Cockpit-MCP, Project206Saas) en plus des réalisations déjà présentes sur WordPress (FootNow, HeatTrainer, AstroPhoto, Éditeur de Magasin).
+5. **Source de données fusionnée :** Contenus issus du WordPress actuel (`ecv.jrcan.dev/noagaillard/`) complétés et mis à jour avec le coffre Obsidian (`Index-Projets.md`, `Index-Stack.md`, `CV-as-Code.md`) pour refléter les projets et technologies récentes (Go, MCP, Typst, Kubernetes, .NET 10, NaturSQL, PixelHub, Repo-Doctor, devctl-mcp, Project206Saas) en plus des réalisations déjà présentes sur WordPress (FootNow, HeatTrainer, AstroPhoto, Éditeur de Magasin).
 6. **Âge dynamique :** Si l'âge est affiché, il est calculé dynamiquement à partir du `02/10/2006` et jamais figé en dur.
 7. **Hygiène & confidentialité :** Aucun secret, aucun mot de passe d'application WordPress et aucun numéro de téléphone personnel n'apparaissent dans le dépôt Git.
 
@@ -216,6 +216,6 @@ const emit = defineEmits<{
 ## Décisions validées
 
 1. **Dépôt GitHub & hébergement :** Nouveau dépôt dédié `NewGamer62/portfolio` déployé gratuitement sur GitHub Pages (`https://newgamer62.github.io/portfolio/`, avec `base: '/portfolio/'` en build Vite). Le dépôt existant `NewGamer62/newgamer62.github.io` n'est pas modifié.
-2. **Sélection des projets phares (8 études de cas) :** `NaturSQL`, `PixelHub`, `Noa-Cockpit-MCP`, `Repo-Doctor`, `Project206Saas`, `FootNow`, `HeatTrainer` et `AstroPhoto` (avec `Éditeur de Magasin` et `Sabre Olympique` disponibles en réalisations complémentaires/archives).
+2. **Sélection des projets phares (8 études de cas) :** `NaturSQL`, `PixelHub`, `devctl-mcp`, `Repo-Doctor`, `Project206Saas`, `FootNow`, `HeatTrainer` et `AstroPhoto` (avec `Éditeur de Magasin` et `Sabre Olympique` disponibles en réalisations complémentaires/archives).
 3. **Mode de contact :** Bloc 100% statique (bouton de copie d'email + `mailto:` + LinkedIn + GitHub + téléchargement direct du CV PDF `CV-as-Code`).
 4. **Adresse email publique :** `noagaillard0210@gmail.com`.
