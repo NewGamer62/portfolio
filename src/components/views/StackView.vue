@@ -5,6 +5,7 @@ import { useLocale } from '@/composables/useLocale'
 import { stackLevelEnMap } from '@/data/i18n/en'
 import { getStackCategories } from '@/data/localized'
 import { projects } from '@/data/projects'
+import { matchesTechTag } from '@/utils/techMatch'
 
 const emit = defineEmits<{
   selectTech: [tech: string]
@@ -43,10 +44,9 @@ function queryFor(name: string): string {
 }
 
 function matchingProjectCount(name: string): number {
-  const needle = queryFor(name).toLowerCase()
-  return projects.filter((project) =>
-    project.stack.some((item) => item.toLowerCase().includes(needle)),
-  ).length
+  const query = queryFor(name)
+  return projects.filter((project) => project.stack.some((item) => matchesTechTag(item, query)))
+    .length
 }
 
 function levelTextClass(level: 'Quotidien' | 'Avancé' | 'Intermédiaire'): string {

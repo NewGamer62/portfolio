@@ -48,6 +48,10 @@ describe('useAgentPanel & buildAgentReply', () => {
     const goReply = buildAgentReply('Tu fais du Go ?')
     expect(goReply.actions?.some((a) => a.fileId === 'project:repo-doctor')).toBe(true)
 
+    const mongoReply = buildAgentReply('Projets MongoDB ?')
+    expect(mongoReply.actions?.some((a) => a.fileId === 'project:pixelhub')).toBe(true)
+    expect(mongoReply.actions?.some((a) => a.fileId === 'project:repo-doctor')).toBe(false)
+
     const pixelHubReply = buildAgentReply('Parle moi de PixelHub')
     expect(pixelHubReply.content).toContain('PixelHub')
     expect(pixelHubReply.actions?.some((a) => a.fileId === 'project:pixelhub')).toBe(true)

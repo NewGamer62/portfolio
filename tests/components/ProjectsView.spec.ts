@@ -35,6 +35,7 @@ describe('ProjectsView', () => {
     })
 
     expect(wrapper.text()).toContain('Repo-Doctor')
+    expect(wrapper.text()).not.toContain('PixelHub')
     expect(wrapper.text()).not.toContain('NaturSQL')
 
     const clearBtn = wrapper.get('button[aria-label="Retirer le filtre technologique"]')

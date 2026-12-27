@@ -5,6 +5,7 @@ import { useLocale } from '@/composables/useLocale'
 import { categoryLabelEnMap, categoryLabelFrMap } from '@/data/i18n/en'
 import { getProjects } from '@/data/localized'
 import type { ProjectCategory, ProjectItem } from '@/types/portfolio'
+import { matchesTechTag } from '@/utils/techMatch'
 
 interface Props {
   activeTechFilter: string | null
@@ -35,8 +36,7 @@ function categoryLabel(cat: ProjectCategory): string {
 }
 
 function matchesTech(project: ProjectItem, techFilter: string): boolean {
-  const needle = techFilter.toLowerCase()
-  return project.stack.some((item) => item.toLowerCase().includes(needle))
+  return project.stack.some((item) => matchesTechTag(item, techFilter))
 }
 
 const filteredProjects = computed(() =>

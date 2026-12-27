@@ -183,7 +183,7 @@ export function buildAgentReply(
     }
   }
 
-  if (includesAny(q, ['go', 'golang', 'cli', 'git', 'audit', 'doctor'])) {
+  if (/\bgo\b/.test(q) || includesAny(q, ['golang', 'cli', 'git', 'audit', 'doctor'])) {
     return {
       content: isEn
         ? 'Repo-Doctor is a pure-Go Git hygiene and security CLI auditor (zero external dependencies) that scores any local repo in under 50 ms across 5 weighted pillars with --ci and --json modes.'
