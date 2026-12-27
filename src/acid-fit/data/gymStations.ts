@@ -118,7 +118,7 @@ export const gymStations: GymStation[] = [
     guidePrompt:
       'Cap sur les doubles poulies pour toute la partie interfaces web et applications mobiles.',
     stackCategoryId: 'frontend',
-    projectSlugs: ['heat-trainer', 'project206-saas'],
+    projectSlugs: ['heat-trainer', 'project206-saas', 'alto-messenger'],
     machinePosition: { x: 5.6, y: 0, z: -4.8 },
     standPosition: { x: 2.8, y: GYM_EYE_HEIGHT, z: -4.8 },
     lookAt: { x: 5.6, y: 1.45, z: -4.8 },
