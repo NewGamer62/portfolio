@@ -153,6 +153,32 @@ export const projectsEn: Record<
       'Delivered to production in an agile team workflow.',
     ],
   },
+  'alto-messenger': {
+    title: 'Alto Messenger',
+    subtitle: 'End-to-end encrypted mobile messaging (RSA) with QR code pairing',
+    context: 'Year 2 CS (S4) - Android Mobility',
+    summary:
+      'Flutter / Dart mobile messaging app focused on privacy: messages are encrypted locally using asymmetric RSA-OAEP keys with no private key stored on the network.',
+    architecture:
+      'Layered architecture (crypto, services, screens) using PointyCastle for RSA-OAEP, mobile_scanner for out-of-band QR code pairing and an HTTP relay with offline echo simulator.',
+    highlights: [
+      'Out-of-band QR code key exchange preventing passive Man-in-the-Middle attacks.',
+      'Offline demo mode with automated cryptographic echo for standalone evaluation.',
+    ],
+  },
+  'cpp-erp-system': {
+    title: 'CPP-ERP-System',
+    subtitle: 'Cross-platform client connected to Wavesoft ERP CGI webservices',
+    context: 'ERP Module R4-091 - Year 2 CS (S4)',
+    summary:
+      'Interactive storefront and gateway connecting a cross-platform client (Windows, Web, Android) to C++ CGI webservices of a Wavesoft / Polyèdre ERP.',
+    architecture:
+      'Wavesoft CGI backend (C++) exposing JSON supplier and catalog endpoints consumed by a Flutter/Dart client using Provider (ChangeNotifier).',
+    highlights: [
+      'Dynamic supplier selection and real-time catalog loading.',
+      'Reactive shopping cart via Provider with automatic tax calculation and zero analyzer warnings.',
+    ],
+  },
 }
 
 export const stackEn: Record<

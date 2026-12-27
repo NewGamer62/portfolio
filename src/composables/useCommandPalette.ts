@@ -17,7 +17,7 @@ export function buildCommandItems(): CommandItem[] {
     {
       id: 'file:projects',
       label: 'projects/index.md',
-      description: 'Catalogue filtrable des 10 réalisations',
+      description: 'Catalogue filtrable des 12 réalisations',
       category: 'Fichier',
       keywords: ['projets', 'catalogue', 'etudes de cas', 'realisations'],
       targetFileId: 'projects',

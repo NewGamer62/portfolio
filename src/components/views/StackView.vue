@@ -23,6 +23,7 @@ const TECH_QUERY_MAP: Record<string, string> = {
   'Python 3.12': 'Python',
   'C# / .NET 10': '.NET 10',
   'Go (Golang)': 'Go',
+  'Dart / C / C++': 'Dart',
   PostgreSQL: 'PostgreSQL',
   'MariaDB / MySQL': 'MariaDB',
   MongoDB: 'MongoDB',

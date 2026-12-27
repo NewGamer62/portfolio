@@ -210,4 +210,44 @@ export const projects: ProjectItem[] = [
     repoUrl: 'https://github.com/NewGamer62/sabre-olympique-paris2024',
     liveUrl: 'https://projets.jrcan.dev/sabre-olympique/',
   },
+  {
+    id: 'alto-messenger',
+    slug: 'alto-messenger',
+    title: 'Alto Messenger',
+    subtitle: 'Messagerie mobile chiffrée de bout en bout (RSA) avec appairage QR code',
+    category: 'mobile',
+    featured: false,
+    year: '2025',
+    context: 'BUT Informatique S4 - Mobilité Android',
+    summary:
+      'Application mobile Flutter / Dart axée sur la confidentialité : chaque message est chiffré localement par clé asymétrique RSA-OAEP sans stockage de clé privée côté serveur.',
+    architecture:
+      'Architecture en couches (crypto, services, screens) utilisant PointyCastle pour RSA-OAEP, mobile_scanner pour l’appairage hors-bande par QR code et un relais HTTP avec mode simulation offline.',
+    stack: ['Dart', 'Flutter', 'Chiffrement RSA', 'QR Code'],
+    highlights: [
+      'Appairage hors-bande par QR code empêchant les attaques Man-in-the-Middle passives.',
+      'Mode démonstration offline avec écho cryptographique automatisé pour tester sans serveur externe.',
+    ],
+    repoUrl: 'https://github.com/NewGamer62/alto-messenger',
+  },
+  {
+    id: 'cpp-erp-system',
+    slug: 'cpp-erp-system',
+    title: 'CPP-ERP-System',
+    subtitle: 'Client multiplateforme connecté aux webservices CGI d’un ERP Wavesoft',
+    category: 'fullstack',
+    featured: false,
+    year: '2025',
+    context: 'Ressource R4-091 ERP - BUT Informatique S4',
+    summary:
+      'Passerelle et boutique interactive reliant une application multiplateforme (Windows, Web, Android) aux webservices CGI C++ d’un progiciel ERP Wavesoft / Polyèdre.',
+    architecture:
+      'Backend CGI Wavesoft (C++) exposant les flux JSON fournisseurs/articles consommés par un client Flutter/Dart structuré avec Provider (ChangeNotifier).',
+    stack: ['C++', 'Flutter', 'Dart', 'Provider', 'REST API'],
+    highlights: [
+      'Sélection dynamique des fournisseurs et chargement temps réel du catalogue articles.',
+      'Panier réactif géré via Provider avec calcul automatique du total TTC et zéro avertissement flutter analyze.',
+    ],
+    repoUrl: 'https://github.com/NewGamer62/cpp-erp-system',
+  },
 ]

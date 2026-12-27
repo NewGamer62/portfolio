@@ -12,6 +12,8 @@ const PROJECT_ALIASES: ProjectAlias[] = [
   { label: 'devctl-mcp', slug: 'devctl-mcp' },
   { label: 'Project206 SaaS', slug: 'project206-saas' },
   { label: 'Sabre Olympique', slug: 'sabre-olympique' },
+  { label: 'Alto Messenger', slug: 'alto-messenger' },
+  { label: 'CPP-ERP-System', slug: 'cpp-erp-system' },
   { label: 'Repo-Doctor', slug: 'repo-doctor' },
   { label: 'HeatTrainer', slug: 'heat-trainer' },
   { label: 'AstroPhoto', slug: 'astrophoto' },

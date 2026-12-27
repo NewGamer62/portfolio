@@ -3,13 +3,13 @@ import { describe, expect, it } from 'vitest'
 import ProjectsView from '@/components/views/ProjectsView.vue'
 
 describe('ProjectsView', () => {
-  it('renders 8 featured projects and 2 complementary projects by default', () => {
+  it('renders 8 featured projects and 4 complementary projects by default', () => {
     const wrapper = mount(ProjectsView, {
       props: { activeTechFilter: null },
     })
 
     expect(wrapper.text()).toContain('Études de cas phares (8)')
-    expect(wrapper.text()).toContain('Réalisations complémentaires (2)')
+    expect(wrapper.text()).toContain('Réalisations complémentaires (4)')
     expect(wrapper.text()).toContain('NaturSQL')
     expect(wrapper.text()).toContain('PixelHub')
   })

@@ -73,8 +73,8 @@ function resetFilters(): void {
         <p class="text-sm text-ink-secondary">
           {{
             t(
-              '8 projets phares sélectionnés et 2 réalisations complémentaires, issus de mes SAE de BUT 3, de mon stage de BUT 2 et de mes outils open-source.',
-              '8 featured case studies and 2 additional builds from my CS Year 3 capstones, Year 2 internship and open-source tooling.',
+              '8 projets phares sélectionnés et 4 réalisations complémentaires, issus de mes SAE de BUT 3, de mon stage de BUT 2 et de mes outils open-source.',
+              '8 featured case studies and 4 additional builds from my CS Year 3 capstones, Year 2 internship and open-source tooling.',
             )
           }}
         </p>

@@ -5,12 +5,12 @@ import { stackCategories } from '@/data/stack'
 import { timelineEntries } from '@/data/timeline'
 
 describe('Portfolio data integrity', () => {
-  it('contains exactly 8 featured projects and 2 complementary projects', () => {
+  it('contains exactly 8 featured projects and 4 complementary projects', () => {
     const featured = projects.filter((p) => p.featured)
     const complementary = projects.filter((p) => !p.featured)
 
     expect(featured).toHaveLength(8)
-    expect(complementary).toHaveLength(2)
+    expect(complementary).toHaveLength(4)
   })
 
   it('has unique project ids and slugs', () => {
